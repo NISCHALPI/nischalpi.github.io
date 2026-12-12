@@ -73,6 +73,9 @@ html {
 }
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   color: var(--text);
   font: 17px/1.7 var(--font-sans);
@@ -441,16 +444,51 @@ a.tile:hover {
   color: var(--text);
   font-weight: 600;
 }
+#main {
+  flex: 1 0 auto;
+}
 .entry details {
-  margin-top: 8px;
+  margin-top: 0;
   font-size: 15px;
+}
+.entry .links:empty {
+  display: none;
+}
+.entry .links details[open] {
+  flex-basis: 100%;
 }
 .entry summary {
   cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font: 12px var(--font-mono);
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
   color: var(--muted);
-  display: inline-block;
-  padding: 4px 0;
+}
+.entry summary::-webkit-details-marker {
+  display: none;
+}
+.entry summary::before {
+  content: '▸';
+  font-size: 10px;
+  transition: transform 0.15s;
+}
+.entry details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.entry summary:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.entry details > :not(summary) {
+  margin: 10px 0 4px;
+}
+.nowrap {
+  white-space: nowrap;
 }
 .entry pre {
   background: var(--surface);

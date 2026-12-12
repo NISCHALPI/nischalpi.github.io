@@ -26,6 +26,28 @@ export function mathText(s: string) {
     .join('');
 }
 
+// Text with $...$ math -> plain text, for meta tags, RSS and aria labels.
+// "$e^{i\pi} + 1 = 0$" -> "e^(iπ) + 1 = 0".
+const SYMBOLS: Record<string, string> = {
+  alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η',
+  theta: 'θ', iota: 'ι', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π', rho: 'ρ',
+  sigma: 'σ', tau: 'τ', phi: 'φ', varphi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω', Gamma: 'Γ',
+  Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Pi: 'Π', Sigma: 'Σ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω',
+  infty: '∞', le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', cdot: '·', times: '×',
+  to: '→', in: '∈', subseteq: '⊆', approx: '≈', sum: 'Σ', int: '∫', partial: '∂', nabla: '∇',
+};
+export function mathPlain(s: string) {
+  return s.replace(/\$([^$]+)\$/g, (_, tex: string) =>
+    tex
+      .replace(/\\([A-Za-z]+)/g, (m, name) => SYMBOLS[name] ?? (name.length > 1 ? name : m))
+      .replace(/([\^_])\{([^{}]+)\}/g, (_m, op, body) => (op === '^' ? `^(${body})` : body))
+      .replace(/_/g, '')
+      .replace(/[{}\\]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  );
+}
+
 export interface Paper {
   key: string;
   title: string;

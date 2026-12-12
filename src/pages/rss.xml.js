@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss';
 import { SITE } from '../config';
-import { getPosts } from '../lib/site';
+import { getPosts, mathPlain } from '../lib/site';
 
 export async function GET(context) {
   const posts = await getPosts();
@@ -11,7 +11,7 @@ export async function GET(context) {
     items: posts.map((p) => ({
       title: p.data.title,
       pubDate: p.data.date,
-      description: p.data.description,
+      description: p.data.description && mathPlain(p.data.description),
       categories: p.data.tags,
       link: `/blog/${p.id}/`,
     })),

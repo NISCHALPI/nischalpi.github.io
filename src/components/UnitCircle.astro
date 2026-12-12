@@ -3,6 +3,7 @@
 interface Props {
   caption?: string;
 }
+import { mathText } from '../lib/site';
 const { caption } = Astro.props;
 ---
 
@@ -21,7 +22,7 @@ const { caption } = Astro.props;
       <input type="range" min="0" max="200" value="75" />
     </label>
   </div>
-  {caption && <figcaption>{caption}</figcaption>}
+  {caption && <figcaption set:html={mathText(caption)} />}
 </figure>
 
 <style>

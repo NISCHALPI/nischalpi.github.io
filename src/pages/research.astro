@@ -51,17 +51,17 @@ const me = SITE.name;
                       {p.links.map((l) => (
                         <a href={l.href}>{l.label}</a>
                       ))}
-                    </div>
-                    {p.abstract && (
+                      {p.abstract && (
+                        <details>
+                          <summary>abstract</summary>
+                          <p set:html={mathText(p.abstract)} />
+                        </details>
+                      )}
                       <details>
-                        <summary>abstract</summary>
-                        <p set:html={mathText(p.abstract)} />
+                        <summary>bibtex</summary>
+                        <pre>{p.bibtex}</pre>
                       </details>
-                    )}
-                    <details>
-                      <summary>bibtex</summary>
-                      <pre>{p.bibtex}</pre>
-                    </details>
+                    </div>
                   </li>
                 ))}
               </ol>

@@ -1,6 +1,7 @@
 ---
+import 'katex/dist/katex.min.css';
 import type { CollectionEntry } from 'astro:content';
-import { isoDate, readingTime, slugify } from '../lib/site';
+import { isoDate, readingTime, slugify, mathText, mathPlain } from '../lib/site';
 interface Props {
   posts: CollectionEntry<'blog'>[];
 }
@@ -15,7 +16,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'n
         <li
           class="post-item"
           data-tags={p.data.tags.map(slugify).join(' ')}
-          data-search={[p.data.title, p.data.description ?? '', ...p.data.tags].join(' ').toLowerCase()}
+          data-search={[p.data.title, mathPlain(p.data.description ?? ''), ...p.data.tags].join(' ').toLowerCase()}
         >
           <time class="pi-date" datetime={isoDate(p.data.date)}>
             {fmt(p.data.date)}
@@ -25,7 +26,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'n
             <a class="pi-title" href={`/blog/${p.id}/`}>
               {p.data.title}
             </a>
-            {p.data.description && <p class="pi-desc">{p.data.description}</p>}
+            {p.data.description && <p class="pi-desc" set:html={mathText(p.data.description)} />}
             <p class="pi-meta">
               <span>{readingTime(p.body)} min read</span>
               {p.data.tags.map((t) => (
