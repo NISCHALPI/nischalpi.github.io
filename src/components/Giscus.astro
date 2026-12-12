@@ -1,0 +1,43 @@
+---
+import { GISCUS } from '../config';
+const on = Boolean(GISCUS.repoId && GISCUS.categoryId);
+---
+
+{
+  on && (
+    <section class="comments" id="comments" aria-label="Comments">
+      <h2>Comments</h2>
+      <div
+        class="giscus"
+        data-repo={GISCUS.repo}
+        data-repo-id={GISCUS.repoId}
+        data-category={GISCUS.category}
+        data-category-id={GISCUS.categoryId}
+      />
+      <script is:inline>
+        // Load Giscus only when the reader gets near the comments.
+        (() => {
+          const box = document.querySelector('.giscus');
+          const load = () => {
+            const s = document.createElement('script');
+            const d = box.dataset;
+            Object.entries({
+              repo: d.repo, 'repo-id': d.repoId, category: d.category, 'category-id': d.categoryId,
+              mapping: 'pathname', strict: '1', 'reactions-enabled': '1', 'input-position': 'top',
+              theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark_dimmed',
+              lang: 'en', loading: 'lazy',
+            }).forEach(([k, v]) => s.setAttribute(`data-${k}`, v));
+            s.src = 'https://giscus.app/client.js';
+            s.crossOrigin = 'anonymous';
+            s.async = true;
+            box.appendChild(s);
+          };
+          const io = new IntersectionObserver((es) => {
+            if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+          }, { rootMargin: '600px' });
+          io.observe(box);
+        })();
+      </script>
+    </section>
+  )
+}

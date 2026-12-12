@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+import SocialLinks from '../components/SocialLinks.astro';
+
+// The `about` text from profile.yaml: paragraphs split on blank lines, [text](url) links allowed.
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const paragraphs = SITE.about
+  .split(/\n\s*\n/)
+  .map((para) => esc(para.trim()).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>'))
+  .filter(Boolean);
+---
+
+<Base title="About" description={`About ${SITE.name}.`}>
+  <div class="wrap" style="max-width: 860px">
+    <header class="page-head about">
+      {SITE.photo && <img src={SITE.photo} alt={SITE.name} width="132" height="132" />}
+      <div>
+        <p class="eyebrow">About me</p>
+        <h1>{SITE.name}</h1>
+        <p>{SITE.tagline}</p>
+      </div>
+    </header>
+    <div class="prose-lite">
+      {SITE.bio && <p>{SITE.bio}</p>}
+      {paragraphs.map((html) => <p set:html={html} />)}
+      {SITE.cv && <p><a class="btn btn-primary" href={SITE.cv}>Download CV (PDF)</a></p>}
+      <h2>Contact</h2>
+      <SocialLinks labels />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .about {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 28px;
+  }
+  .about img {
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--border-strong);
+  }
+  .about p:last-child {
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+  .prose-lite {
+    max-width: 680px;
+  }
+  .prose-lite h2 {
+    font-size: 26px;
+    margin: 48px 0 12px;
+  }
+</style>

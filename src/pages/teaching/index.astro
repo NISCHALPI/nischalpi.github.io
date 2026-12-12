@@ -1,0 +1,231 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCourses, getNotes } from '../../lib/site';
+import { SITE } from '../../config';
+
+const courses = await getCourses();
+const notes = await getNotes();
+const current = courses.filter((c) => c.current);
+const past = courses.filter((c) => !c.current);
+const notesFor = (key: string) => notes.filter((n) => n.course === key);
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title="Teaching" description="Courses I teach, with notes and handouts for students.">
+  <div class="wrap" style="max-width: 920px">
+    <header class="page-head">
+      <p class="eyebrow">Courses</p>
+      <h1>Teaching</h1>
+      <p>Each course has its own page with notes and handouts, posted before class.</p>
+    </header>
+
+    {
+      current.length > 0 && (
+        <section aria-labelledby="now">
+          <div class="section-title"><h2 id="now">This semester</h2></div>
+          <div class="current">
+            {current.map((c) => {
+              const cn = notesFor(c.key);
+              return (
+                <a class="now-card" href={`/teaching/${c.key}/`}>
+                  <p class="c-kicker mono">
+                    {c.code && <span class="c-code">{c.code}</span>}
+                    <span>{c.term}</span>
+                    <span class="live">this semester</span>
+                  </p>
+                  <h3>{c.course}</h3>
+                  <p class="c-meta">
+                    {c.role}
+                    {c.schedule && <> · {c.schedule}</>}
+                  </p>
+                  <div class="now-foot">
+                    <span class="mono">
+                      {cn.length ? (
+                        <>
+                          {cn.length} note{cn.length === 1 ? '' : 's'} · latest: <span class="latest">{cn[0].title}</span> ({fmt(cn[0].date)})
+                        </>
+                      ) : (
+                        'notes will be posted here'
+                      )}
+                    </span>
+                    <span class="go">Course page →</span>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      past.length > 0 && (
+        <section aria-labelledby="past">
+          <div class="section-title"><h2 id="past">Past courses</h2></div>
+          <ul class="past">
+            {past.map((c) => (
+              <li>
+                <a href={`/teaching/${c.key}/`}>
+                  <span class="mono p-code">{c.code}</span>
+                  <span class="p-title">{c.course}</span>
+                  <span class="mono p-term">{c.term}</span>
+                  <span class="mono p-n">
+                    {notesFor(c.key).length > 0 && `${notesFor(c.key).length} notes`}
+                    {c.reviews.length > 0 && ` · ${c.reviews.length} reviews`}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {courses.length === 0 && <p class="empty">Courses will appear here.</p>}
+
+    {SITE.sections.notes && (
+    <a class="library" href="/notes/">
+      <span>
+        <strong>Notes library</strong>
+        <span class="muted">Notes on other topics and books to get started in mathematics.</span>
+      </span>
+      <span class="go">Browse →</span>
+    </a>    )}
+
+  </div>
+</Base>
+
+<style>
+  .current {
+    display: grid;
+    gap: 16px;
+  }
+  .now-card {
+    display: block;
+    padding: 26px 28px;
+    border: 1px solid var(--accent-soft);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.15s;
+  }
+  .now-card:hover {
+    border-color: var(--accent);
+  }
+  .now-card p {
+    margin: 0;
+  }
+  .c-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--faint);
+  }
+  .c-code {
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-soft);
+    border-radius: 6px;
+    padding: 0 7px;
+  }
+  .live {
+    color: var(--warm);
+  }
+  .live::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 1px;
+  }
+  .now-card h3 {
+    margin: 10px 0 0;
+    font-size: clamp(24px, 3.4vw, 30px);
+  }
+  .c-meta {
+    margin-top: 6px !important;
+    color: var(--muted);
+    font-size: 15.5px;
+  }
+  .now-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 20px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--faint);
+  }
+  .latest {
+    color: var(--muted);
+  }
+  .go {
+    font: 600 14px var(--font-sans);
+    color: var(--accent);
+  }
+  .past {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+  .past a {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr) auto;
+    gap: 4px 18px;
+    align-items: baseline;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .past a:hover .p-title {
+    color: var(--accent);
+  }
+  .p-code,
+  .p-term,
+  .p-n {
+    font-size: 13px;
+    color: var(--faint);
+  }
+  .p-title {
+    font: 600 18px var(--font-serif);
+  }
+  .p-n {
+    grid-column: 2 / -1;
+    font-size: 12px;
+  }
+  .p-n:empty {
+    display: none;
+  }
+  .library {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin: 56px 0 24px;
+    padding: 20px 24px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .library:hover {
+    border-color: var(--accent);
+  }
+  .library strong {
+    display: block;
+    font: 600 19px var(--font-serif);
+  }
+  .library .muted {
+    font-size: 15px;
+  }
+</style>

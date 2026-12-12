@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => Number(a.id) - Number(b.id));
+---
+
+<Base title="Projects" description="Code, tools and interactive demos.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Code &amp; experiments</p>
+      <h1>Projects</h1>
+      <p>Code, tools and interactive demos.</p>
+    </header>
+    {
+      projects.length ? (
+        <h2 class="sr-only">All projects</h2>
+        <div class="tiles">
+          {projects.map(({ data: p }) => (
+            <article class="tile">
+              <span class="num">{p.tags.join(' · ')}</span>
+              <h3>{p.name}</h3>
+              <p>{p.description}</p>
+              {(p.repo || p.demo) && (
+                <div class="links" style="margin-top: 14px">
+                  {p.repo && <a href={p.repo}>code</a>}
+                  {p.demo && <a href={p.demo}>demo</a>}
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p class="empty">Projects will appear here.</p>
+      )
+    }
+  </div>
+</Base>

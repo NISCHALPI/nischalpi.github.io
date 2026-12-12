@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import NoteList from '../../components/NoteList.astro';
+import Books from '../../components/Books.astro';
+import { getCourses, getNotes } from '../../lib/site';
+
+// Library = notes not tied to a course, grouped by topic (biggest first).
+const courseKeys = new Set((await getCourses()).map((c) => c.key));
+const library = (await getNotes()).filter((n) => !n.course || !courseKeys.has(n.course));
+const byTopic = new Map<string, typeof library>();
+for (const n of library) {
+  const t = n.topic ?? 'Other';
+  byTopic.set(t, [...(byTopic.get(t) ?? []), n]);
+}
+const groups = [...byTopic]
+  .sort((a, b) => (a[0] === 'Other' ? 1 : b[0] === 'Other' ? -1 : b[1].length - a[1].length || a[0].localeCompare(b[0])))
+  .map(([title, list]) => ({ title, list }));
+---
+
+<Base title="Notes" description="Notes on topics in mathematics, and books to get started.">
+  <div class="wrap" style="max-width: 920px">
+    <header class="page-head">
+      <p class="eyebrow">Library</p>
+      <h1>Notes</h1>
+      <p>Notes I've written on topics beyond my courses, and the books I'd recommend to anyone starting out. Course handouts live on each <a href="/teaching/">course page</a>.</p>
+      <nav class="jump mono" aria-label="On this page">
+        <a href="#topics">notes by topic</a><a href="#books">books to get started</a>
+      </nav>
+    </header>
+
+    <section aria-labelledby="topics">
+      <div class="section-title"><h2 id="topics">Notes by topic</h2></div>
+      <NoteList groups={groups} empty="Notes will appear here." />
+    </section>
+
+    <Books />
+  </div>
+</Base>
+
+<style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 20px;
+  }
+  .jump a {
+    color: var(--muted);
+    padding: 6px 0;
+  }
+  .jump a:hover {
+    color: var(--accent);
+  }
+</style>

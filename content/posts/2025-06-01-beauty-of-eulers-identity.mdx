@@ -1,0 +1,82 @@
+---
+title: "The Beauty of Euler's Identity"
+date: 2025-06-01
+description: "Why e^(iπ) + 1 = 0 ties together five constants, with a proof, a picture and two problems to try."
+tags: [analysis, complex-analysis]
+---
+
+import UnitCircle from '@components/UnitCircle.astro';
+import Plot from '@components/Plot.astro';
+
+Euler's identity is often called the most beautiful equation in mathematics. Five constants, $e$, $i$, $\pi$, $1$ and $0$, tied together by one line:
+
+$$
+e^{i\pi} + 1 = 0 \label{eq-identity}
+$$
+
+It links analysis ($e$), algebra ($i$) and geometry ($\pi$), and it falls straight out of a more general formula.
+
+## Euler's formula
+
+:::theorem[Euler's formula]{#thm-euler}
+For every real $\theta$,
+$$
+e^{i\theta} = \cos\theta + i\sin\theta. \label{eq-euler}
+$$
+:::
+
+:::proof
+Expand $e^{i\theta} = \sum_{n\ge 0} (i\theta)^n/n!$ and split the sum into even and odd $n$. Since $i^{2k} = (-1)^k$, the even terms give the power series of $\cos\theta$ and the odd terms give $i\sin\theta$. Both series converge absolutely, so the rearrangement is allowed.
+:::
+
+Put $\theta = \pi$ in $\eqref{eq-euler}$: $\cos\pi + i\sin\pi = -1$, which is exactly $\eqref{eq-identity}$.:sidenote[Euler published the formula in his *Introductio* [@euler1748]; the identity in the form $\eqref{eq-identity}$ came later.]
+
+## Picture it
+
+$\Cref{thm-euler}$ says $e^{i\theta}$ is the point at angle $\theta$ on the unit circle. Drag the slider: at $\theta = \pi$ the point lands on $-1$.
+
+<UnitCircle caption="Figure 1. The point e^{iθ} on the unit circle; the amber arc has length θ." />
+
+Its real and imaginary parts are the cosine and sine waves:
+
+<Plot fn={['cos(x)', 'sin(x)']} xmin={-6.3} xmax={6.3} ymin={-1.4} ymax={1.4} labels={['Re e^{ix} = cos x', 'Im e^{ix} = sin x']} caption="Figure 2. The real and imaginary parts of e^{ix}." />
+
+## Check it numerically
+
+On a computer the identity holds up to floating-point error:
+
+```python
+import cmath, math
+
+z = cmath.exp(1j * math.pi) + 1
+print(z)              # 1.2246467991473532e-16j
+print(abs(z) < 1e-15) # True
+```
+
+## Try it
+
+::::problem{difficulty=1 topic="complex-analysis"}
+Use $\eqref{eq-euler}$ to prove that $\cos 2\theta = \cos^2\theta - \sin^2\theta$.
+
+:::hint
+Compute $e^{2i\theta}$ in two ways.
+:::
+
+:::solution
+On one hand $(e^{i\theta})^2 = (\cos\theta + i\sin\theta)^2 = \cos^2\theta - \sin^2\theta + 2i\sin\theta\cos\theta$. On the other, $e^{2i\theta} = \cos 2\theta + i\sin 2\theta$. Comparing real parts gives the claim; the imaginary parts give $\sin 2\theta = 2\sin\theta\cos\theta$ for free.
+:::
+::::
+
+::::problem{difficulty=2 topic="complex-analysis"}
+Show that $\sum_{k=0}^{n-1} e^{2\pi i k/n} = 0$ for every integer $n \ge 2$.
+
+:::hint
+It is a geometric series with ratio $\omega = e^{2\pi i/n}$, and $\omega^n = 1$.
+:::
+
+:::solution
+Since $\omega \ne 1$, the sum is $\frac{1 - \omega^n}{1 - \omega} = \frac{1 - 1}{1 - \omega} = 0$.
+:::
+::::
+
+For more on the complex exponential, see Ahlfors [@ahlfors1979].

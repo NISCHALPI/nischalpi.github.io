@@ -1,0 +1,7 @@
+# Projects, listed in the order written here.
+# Fields: name, description required; tags, repo, demo, year optional.
+
+- name: "[Placeholder] Project name"
+  description: One or two sentences on what it does and why it's interesting.
+  tags: [python, probability]
+  repo: https://github.com/NISCHALPI

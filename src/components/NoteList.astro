@@ -1,0 +1,301 @@
+---
+// Searchable list of notes in collapsible groups. Each group shows its newest
+// PAGE notes; the rest sit behind "Show all". Search and group filters appear
+// once there are enough notes to need them.
+import type { Note } from '../lib/site';
+interface Props {
+  groups: { title: string; short?: string; list: Note[] }[];
+  /** Show the group title row (off for a single group, e.g. one course). */
+  headings?: boolean;
+  empty?: string;
+}
+const { groups, headings = true, empty = 'Notes will appear here.' } = Astro.props;
+const PAGE = 6;
+const total = groups.reduce((n, g) => n + g.list.length, 0);
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+
+{
+  total ? (
+    <div class="notes-ui">
+      {total > 3 && (
+        <div class="n-tools">
+          <label class="n-search">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <span class="sr-only">Search notes</span>
+            <input class="nq" type="search" placeholder={`Search ${total} notes`} autocomplete="off" />
+          </label>
+          {groups.length > 1 && (
+            <div class="n-filter" role="group" aria-label="Filter">
+              <button type="button" data-g="" aria-pressed="true">All</button>
+              {groups.map((g, i) => (
+                <button type="button" data-g={String(i)} aria-pressed="false">
+                  {g.short ?? g.title}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {groups.map((g, i) => (
+        <details class:list={['n-group', { bare: !headings }]} data-g={String(i)} open>
+          <summary hidden={!headings}>
+            <span class="n-gtitle">{g.title}</span>
+            <span class="n-count mono">{g.list.length}</span>
+            <svg class="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </summary>
+          <ul class="notes">
+            {g.list.map((n, j) => (
+              <li class="note" data-search={[n.title, n.description ?? '', n.topic ?? '', n.kind].join(' ').toLowerCase()} data-extra={j >= PAGE ? '' : undefined}>
+                <span class:list={['n-kind mono', n.kind.toLowerCase()]}>{n.kind}</span>
+                <div class="n-main">
+                  <a class="n-title" href={n.file} target={n.local ? undefined : '_blank'} rel={n.local ? undefined : 'noopener'}>
+                    {n.title}
+                  </a>
+                  {n.description && <p class="n-desc">{n.description}</p>}
+                </div>
+                <p class="n-meta mono">
+                  <time datetime={n.date.toISOString().slice(0, 10)}>{fmt(n.date)}</time>
+                  {n.size && <span>{n.size}</span>}
+                </p>
+              </li>
+            ))}
+          </ul>
+          {g.list.length > PAGE && <button type="button" class="n-more mono">Show all {g.list.length}</button>}
+        </details>
+      ))}
+      <p class="empty n-none" hidden>No notes match.</p>
+    </div>
+  ) : (
+    <p class="empty">{empty}</p>
+  )
+}
+
+<style>
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .chev {
+    color: var(--faint);
+    transition: transform 0.2s;
+  }
+  .n-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-bottom: 18px;
+  }
+  .n-search {
+    flex: 1 1 260px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--faint);
+  }
+  .n-search:focus-within {
+    border-color: var(--accent);
+  }
+  .n-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--text);
+    font: 15px var(--font-sans);
+  }
+  .n-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .n-filter button {
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font: 13px var(--font-mono);
+    cursor: pointer;
+  }
+  .n-filter button[aria-pressed='true'] {
+    color: var(--accent);
+    border-color: var(--accent-soft);
+    background: var(--accent-bg);
+  }
+  .n-group + .n-group {
+    margin-top: 20px;
+  }
+  .n-group summary {
+    padding: 4px 0;
+  }
+  .n-group summary:hover {
+    background: none;
+  }
+  .n-gtitle {
+    font: 13px var(--font-mono);
+    color: var(--muted);
+  }
+  .n-count {
+    font-size: 11px;
+    color: var(--faint);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0 7px;
+  }
+  .n-group .chev {
+    margin-left: auto;
+  }
+  .n-group[open] .chev {
+    transform: rotate(180deg);
+  }
+  .notes:not(.all) .note[data-extra] {
+    display: none;
+  }
+  .notes.searching .note[data-extra]:not([hidden]) {
+    display: flex;
+  }
+  .n-more {
+    display: block;
+    margin: 8px auto 0;
+    padding: 6px 14px;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .n-more:hover {
+    text-decoration: underline;
+  }
+  .notes {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .note {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+  }
+  .note:not(:first-child) {
+    border-top: 1px solid var(--border);
+  }
+  .note:hover {
+    background: var(--surface-2);
+  }
+  .n-kind {
+    flex: none;
+    width: 46px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 26px;
+    border-radius: 6px;
+    color: var(--warm);
+    background: color-mix(in srgb, var(--warm) 12%, transparent);
+  }
+  .n-kind.link {
+    color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .n-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .n-title {
+    font: 600 16.5px var(--font-serif);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .n-title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .note:hover .n-title {
+    color: var(--accent);
+  }
+  .n-desc {
+    margin: 2px 0 0;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .n-meta {
+    flex: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 12px;
+    color: var(--faint);
+  }
+  @media (max-width: 560px) {
+    .n-meta {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.notes-ui').forEach((root) => {
+    const nq = root.querySelector<HTMLInputElement>('.nq');
+    const groups = [...root.querySelectorAll<HTMLDetailsElement>('details.n-group')];
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('.n-filter button')];
+    const none = root.querySelector<HTMLElement>('.n-none')!;
+    let only = '';
+
+    root.querySelectorAll<HTMLButtonElement>('.n-more').forEach((b) =>
+      b.addEventListener('click', () => {
+        b.previousElementSibling!.classList.add('all');
+        b.remove();
+      }),
+    );
+    const apply = () => {
+      const words = (nq?.value ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+      const searching = words.length > 0;
+      let total = 0;
+      for (const g of groups) {
+        const list = g.querySelector('.notes')!;
+        let n = 0;
+        list.querySelectorAll<HTMLElement>('.note').forEach((li) => {
+          const ok = words.every((w) => li.dataset.search!.includes(w));
+          li.hidden = !ok;
+          if (ok) n++;
+        });
+        list.classList.toggle('searching', searching);
+        g.hidden = n === 0 || (only !== '' && g.dataset.g !== only);
+        if (searching && !g.hidden) g.open = true;
+        g.querySelector<HTMLElement>('.n-more')?.toggleAttribute('hidden', searching);
+        if (!g.hidden) total += n;
+      }
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.g === only)));
+      none.hidden = total > 0;
+    };
+    nq?.addEventListener('input', apply);
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        only = c.dataset.g!;
+        apply();
+      }),
+    );
+  });
+</script>

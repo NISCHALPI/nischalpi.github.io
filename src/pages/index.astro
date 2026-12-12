@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import FourierHero from '../components/FourierHero.astro';
+import { SITE } from '../config';
+import { getPosts } from '../lib/site';
+
+const posts = (await getPosts()).slice(0, 5);
+const pad = Math.max(0, ...Object.keys(SITE.interests).map((d) => d.length + 1)) + 2;
+---
+
+<Base>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">{SITE.tagline}</p>
+        <h1>{SITE.name}</h1>
+        <p class="bio">{SITE.bio}</p>
+        <div class="hero-buttons">
+          {SITE.sections.blog && <a class="btn btn-primary" href="/blog/">Read the blog</a>}
+          {SITE.sections.blog && posts[0] && <a class="btn" href={`/blog/${posts[0].id}/`}>Latest post →</a>}
+        </div>
+        {
+          Object.keys(SITE.interests).length > 0 && (
+            <pre class="term">$ ls ~/interests{Object.entries(SITE.interests).map(([dir, topics]) => <span class="t-on">{'\n'}<span class="t-dir">{(dir + '/').padEnd(pad)}</span>{topics.join('  ')}</span>)}</pre>
+          )
+        }
+      </div>
+      <div class="hero-art">
+        <FourierHero />
+      </div>
+    </section>
+
+    {SITE.sections.blog && (
+    <section aria-labelledby="latest">
+      <div class="section-title">
+        <h2 id="latest">Latest writing</h2>
+        <a href="/blog/">all posts →</a>
+      </div>
+      <PostList posts={posts} />
+    </section>
+    )}
+
+  </div>
+</Base>
+
+<style>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 48px;
+    padding: 80px 0 56px;
+  }
+  .hero-text {
+    flex: 1 1 460px;
+    min-width: 0;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(44px, 8vw, 68px);
+    line-height: 1.02;
+  }
+  .bio {
+    margin: 20px 0 0;
+    font-size: 19px;
+    color: var(--muted);
+    max-width: 560px;
+  }
+  .hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .term {
+    margin: 36px 0 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--faint);
+    white-space: pre-wrap;
+  }
+  .t-on {
+    color: var(--text);
+  }
+  .t-dir {
+    color: var(--accent);
+  }
+  .hero-art {
+    flex: 1 1 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+</style>

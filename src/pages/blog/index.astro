@@ -1,0 +1,280 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, slugify } from '../../lib/site';
+
+const posts = await getPosts();
+const count = new Map<string, number>();
+posts.flatMap((p) => p.data.tags).forEach((t) => count.set(t, (count.get(t) ?? 0) + 1));
+const topics = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
+---
+
+<Base title="Blog" description="Notes and essays on mathematics and computer science.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Notes &amp; essays</p>
+      <h1>Writing</h1>
+      <p>Notes on what I'm learning in mathematics and computer science, with problems to try along the way.</p>
+    </header>
+
+    <div class="blog">
+      <aside class="side" aria-label="Find posts">
+        <label class="search">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+          <span class="sr-only">Search posts</span>
+          <input id="q" type="search" placeholder="Search posts" autocomplete="off" />
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+
+        <p class="side-title">Topics</p>
+        <ul class="topics">
+          <li>
+            <button type="button" data-topic="" aria-pressed="true">
+              <span>All posts</span><span class="n">{posts.length}</span>
+            </button>
+          </li>
+          {
+            topics.map(([t, n]) => (
+              <li>
+                <button type="button" data-topic={slugify(t)} aria-pressed="false">
+                  <span>{t}</span>
+                  <span class="n">{n}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+
+        {
+          years.length > 1 && (
+            <>
+              <p class="side-title">Archive</p>
+              <ul class="archive">
+                {years.map((y) => (
+                  <li>
+                    <a href={`#y${y}`}>{y}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </aside>
+
+      <div class="results">
+        <p class="status mono" aria-live="polite"><span id="shown">{posts.length}</span> of {posts.length} posts</p>
+        {
+          years.map((y) => (
+            <section class="year-group" id={`y${y}`} aria-label={String(y)}>
+              <h2 class="year-head">{y}</h2>
+              <PostList posts={posts.filter((p) => p.data.date.getUTCFullYear() === y)} />
+            </section>
+          ))
+        }
+        <p class="empty" id="none" hidden>No posts match. <button type="button" id="clear">Clear filters</button></p>
+        {posts.length === 0 && <p class="empty">No posts yet.</p>}
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .blog {
+    display: grid;
+    gap: 40px;
+    padding-bottom: 40px;
+  }
+  @media (min-width: 900px) {
+    .blog {
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 56px;
+    }
+    .side {
+      position: sticky;
+      top: 88px;
+      align-self: start;
+    }
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--faint);
+    transition: border-color 0.15s;
+  }
+  .search:focus-within {
+    border-color: var(--accent);
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--text);
+    font: 15px var(--font-sans);
+  }
+  kbd {
+    font: 11px var(--font-mono);
+    padding: 1px 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+  }
+  .side-title {
+    margin: 28px 0 8px;
+    font: 600 11.5px var(--font-sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .topics,
+  .archive {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .topics button {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--muted);
+    font: 14px var(--font-mono);
+    text-align: left;
+    cursor: pointer;
+  }
+  .topics button:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+  .topics button[aria-pressed='true'] {
+    color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .n {
+    color: var(--faint);
+    font-size: 12px;
+  }
+  .archive {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding-left: 10px;
+    font: 14px var(--font-mono);
+  }
+  .archive a {
+    color: var(--muted);
+  }
+  @media (max-width: 899px) {
+    .topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .topics button {
+      width: auto;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+    .side-title:last-of-type,
+    .archive {
+      display: none;
+    }
+  }
+  .status {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    color: var(--faint);
+    text-align: right;
+  }
+  .year-group + .year-group {
+    margin-top: 36px;
+  }
+  .year-head {
+    margin: 0 0 10px;
+    font: 600 13px var(--font-mono);
+    color: var(--faint);
+  }
+  #clear {
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+</style>
+
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-topic]')];
+  const items = [...document.querySelectorAll<HTMLElement>('.results .post-item')];
+  const groups = [...document.querySelectorAll<HTMLElement>('.year-group')];
+  const shown = document.getElementById('shown')!;
+  const none = document.getElementById('none')!;
+  const params = new URLSearchParams(location.search);
+  let topic = params.get('topic') ?? '';
+  q.value = params.get('q') ?? '';
+
+  const apply = () => {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const li of items) {
+      const ok =
+        (!topic || li.dataset.tags!.split(' ').includes(topic)) && words.every((w) => li.dataset.search!.includes(w));
+      li.hidden = !ok;
+      if (ok) n++;
+    }
+    groups.forEach((g) => (g.hidden = !g.querySelector('.post-item:not([hidden])')));
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.topic === topic)));
+    shown.textContent = String(n);
+    none.hidden = n > 0 || !items.length;
+    const url = new URL(location.href);
+    url.search = '';
+    if (topic) url.searchParams.set('topic', topic);
+    if (q.value) url.searchParams.set('q', q.value);
+    history.replaceState(null, '', url);
+  };
+  const setTopic = (t: string) => {
+    topic = topic === t ? '' : t;
+    apply();
+  };
+
+  buttons.forEach((b) => b.addEventListener('click', () => setTopic(b.dataset.topic!)));
+  q.addEventListener('input', apply);
+  // Tag links inside the list filter in place instead of leaving the page.
+  document.querySelector('.results')!.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('.pi-meta a');
+    if (!a) return;
+    e.preventDefault();
+    topic = '';
+    setTopic(a.pathname.split('/').filter(Boolean).pop()!);
+    scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  document.getElementById('clear')!.addEventListener('click', () => {
+    q.value = '';
+    topic = '';
+    apply();
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') {
+      e.preventDefault();
+      q.focus();
+    } else if (e.key === 'Escape' && document.activeElement === q) {
+      q.value = '';
+      apply();
+    }
+  });
+  if (topic || q.value) apply();
+</script>

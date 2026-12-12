@@ -1,0 +1,105 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/prose.css';
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import Base from './Base.astro';
+import Giscus from '../components/Giscus.astro';
+import { isoDate, slugify } from '../lib/site';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  headings: MarkdownHeading[];
+  prev?: CollectionEntry<'blog'>;
+  next?: CollectionEntry<'blog'>;
+}
+const { post, headings, prev, next } = Astro.props;
+const { title, date, updated, description, tags } = post.data;
+// Sections (h2) with their subsections (h3) for the sidebar.
+const toc: { h: MarkdownHeading; children: MarkdownHeading[] }[] = [];
+for (const h of headings) {
+  if (h.depth === 2 || !toc.length) toc.push({ h, children: [] });
+  else if (h.depth === 3) toc[toc.length - 1].children.push(h);
+}
+---
+
+<Base title={title} description={description} type="article" image={`/og/${Astro.url.pathname.split('/').filter(Boolean).pop()}.png`}>
+  <div class="post-grid">
+    <nav class="toc" aria-label="On this page">
+      {
+        toc.length > 0 && (
+          <>
+            <p class="toc-title">On this page</p>
+            <ol class="toc-list">
+              {toc.map(({ h, children }, i) => (
+                <li>
+                  <a href={`#${h.slug}`} data-toc={h.slug}>
+                    <span class="toc-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span>{h.text}</span>
+                  </a>
+                  {children.length > 0 && (
+                    <ol class="toc-sub">
+                      {children.map((c) => (
+                        <li>
+                          <a href={`#${c.slug}`} data-toc={c.slug}>
+                            {c.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <a class="toc-top" href="#main">↑ back to top</a>
+          </>
+        )
+      }
+    </nav>
+    <article>
+      <header class="post-header">
+        <div class="crumb"><a href="/blog/">blog</a>{tags[0] && <> / {tags[0]}</>}</div>
+        <h1>{title}</h1>
+        <div class="meta">
+          <time datetime={date.toISOString()}>{isoDate(date)}</time>
+          {updated && <span>updated {isoDate(updated)}</span>}
+          {tags.map((t) => <a class="chip" href={`/blog/tags/${slugify(t)}/`}>#{t}</a>)}
+        </div>
+      </header>
+      <div class="prose">
+        <slot />
+      </div>
+      <nav class="post-nav" aria-label="More posts">
+        {prev ? <a href={`/blog/${prev.id}/`}>← {prev.data.title}</a> : <span />}
+        {next ? <a href={`/blog/${next.id}/`}>{next.data.title} →</a> : <a href="/blog/">All posts →</a>}
+      </nav>
+      <Giscus />
+    </article>
+  </div>
+  <script>
+    // Highlight the section being read in the sidebar.
+    const links = new Map(
+      [...document.querySelectorAll<HTMLAnchorElement>('.toc [data-toc]')].map((a) => [a.dataset.toc!, a]),
+    );
+    const heads = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    if (heads.length) {
+      const visible = new Set<string>();
+      const update = () => {
+        const current = heads.find((h) => visible.has(h.id)) ?? heads.filter((h) => h.getBoundingClientRect().top < 120).pop();
+        links.forEach((a) => a.classList.remove('active'));
+        if (!current) return;
+        const a = links.get(current.id)!;
+        a.classList.add('active');
+        a.closest('.toc-list > li')?.querySelector(':scope > a')?.classList.add('active');
+      };
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+          update();
+        },
+        { rootMargin: '0px 0px -65% 0px' },
+      );
+      heads.forEach((h) => io.observe(h));
+    }
+  </script>
+</Base>

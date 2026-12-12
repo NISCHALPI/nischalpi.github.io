@@ -1,0 +1,77 @@
+# ─────────────────────────────────────────────────────────────
+#  Everything about you lives in this folder (content/).
+#  This file: your name, bio, links and site settings.
+#  Leave a value empty ('') to hide it. The build checks this
+#  file and tells you which field is wrong if something's off.
+# ─────────────────────────────────────────────────────────────
+
+# Where the site is published (used for links in RSS, sitemaps and previews).
+url: https://nischalpi.github.io
+
+name: Nischal Bhattarai
+# Short line above your name on the homepage and on About.
+tagline: PhD student · Mathematics · Texas A&M
+# Browser-tab title for the homepage and search results.
+title: Nischal Bhattarai · Mathematics
+# One sentence for search engines and link previews.
+description: PhD student in mathematics working on analysis and probability, with a soft spot for computer science.
+
+# Shown on the homepage and at the top of About.
+bio: >-
+  PhD student in mathematics working on analysis and probability, with a soft
+  spot for computer science. I write about ideas I'm learning, with problems to
+  try inside each post, and keep my notes and code in the open.
+
+# Longer text for the About page. Separate paragraphs with a blank line.
+# Markdown links work: [text](https://example.com)
+about: |
+  [Placeholder] A longer bio: your advisor, research interests, background, and
+  what you're working on now.
+
+  [Placeholder] A second paragraph, e.g. what you do outside of research.
+
+# Files in public/ are served from the site root: public/profile.jpg -> /profile.jpg
+photo: /profile.jpg
+# Put your CV at public/cv.pdf and write /cv.pdf here.
+cv: ''
+email: ''   # e.g. you@tamu.edu
+
+# Shown as icons in the footer and as a list on About. Remove or blank any you don't use.
+links:
+  github: https://github.com/NISCHALPI
+  scholar: ''      # e.g. https://scholar.google.com/citations?user=XXXX
+  orcid: ''        # e.g. https://orcid.org/0000-0000-0000-0000
+  arxiv: ''        # e.g. https://arxiv.org/a/lastname_f_1
+  linkedin: https://linkedin.com/in/nischal-bhattarai
+  mastodon: ''
+  bluesky: ''
+  x: ''
+  youtube: ''
+
+# The `ls ~/interests` block on the homepage: a folder name, then its topics.
+interests:
+  math: [analysis, probability, topology, number-theory]
+  cs: [algorithms, machine-learning, scientific-computing]   # placeholder: your real CS topics
+
+# Turn whole sections of the site on or off (hidden from the menu).
+sections:
+  blog: true
+  research: true
+  teaching: true
+  notes: true
+  projects: true
+
+# Comments under posts, via GitHub Discussions (https://giscus.app).
+# Enable Discussions on your repo, then copy the two ids giscus.app gives you.
+# While repo_id is empty there is no comment box.
+comments:
+  repo: NISCHALPI/nischalpi.github.io
+  repo_id: ''
+  category: Comments
+  category_id: ''
+
+# Visitor stats with GoatCounter (free, no cookies, no banner needed).
+# Sign up at https://www.goatcounter.com and put your code here, e.g. nischal
+# for nischal.goatcounter.com. Empty = no analytics.
+analytics:
+  goatcounter: ''

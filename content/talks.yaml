@@ -1,0 +1,7 @@
+# Talks, newest first or in any order (they're sorted by date).
+# Fields: title, event, date (YYYY-MM-DD) required; location, slides, video, url optional.
+
+- title: "[Placeholder] A talk title"
+  event: Graduate Analysis Seminar
+  location: Texas A&M University
+  date: 2025-04-10

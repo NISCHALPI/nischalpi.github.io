@@ -1,0 +1,87 @@
+# "Books to get started" on the Teaching page, grouped by topic in the order written here.
+# Fields:
+#   title, author, topic   required
+#   level                  required: intro | undergrad | grad
+#   rating                 optional: 1 to 5 stars
+#   note, url              optional
+#   free                   optional: true if legally free online
+
+- title: How to Prove It
+  level: intro
+  rating: 5
+  author: Daniel J. Velleman
+  topic: Proofs & foundations
+  note: Logic, sets and proof techniques from scratch. The usual first step from computing to proving.
+
+- title: Book of Proof
+  level: intro
+  rating: 4
+  author: Richard Hammack
+  topic: Proofs & foundations
+  note: A gentle, well-paced introduction to writing proofs.
+  url: https://www.people.vcu.edu/~rhammack/BookOfProof/
+  free: true
+
+- title: Understanding Analysis
+  level: undergrad
+  rating: 5
+  author: Stephen Abbott
+  topic: Analysis
+  note: Real analysis that explains why the definitions look the way they do.
+
+- title: Visual Complex Analysis
+  level: undergrad
+  rating: 5
+  author: Tristan Needham
+  topic: Analysis
+  note: Complex analysis through pictures and geometric intuition.
+
+- title: Linear Algebra Done Right
+  level: undergrad
+  rating: 5
+  author: Sheldon Axler
+  topic: Linear algebra
+  note: Linear maps first, determinants last. Clean and proof-based.
+  url: https://linear.axler.net/
+  free: true
+
+- title: Introduction to Probability
+  level: undergrad
+  rating: 5
+  author: Joseph K. Blitzstein & Jessica Hwang
+  topic: Probability
+  note: Intuition-first probability with lots of stories and examples.
+  url: https://projects.iq.harvard.edu/stat110
+  free: true
+
+- title: Topology
+  level: undergrad
+  rating: 4
+  author: James R. Munkres
+  topic: Topology
+  note: The standard first course in point-set and algebraic topology.
+
+- title: Concrete Mathematics
+  level: undergrad
+  rating: 4
+  author: Ronald L. Graham, Donald E. Knuth & Oren Patashnik
+  topic: Math for computer science
+  note: Sums, recurrences and generating functions, with a computer scientist's taste.
+
+- title: Real Analysis for Graduate Students
+  level: grad
+  rating: 4
+  author: Richard F. Bass
+  topic: Analysis
+  note: Measure, integration and functional analysis in one compact, readable volume.
+  url: https://bass.math.uconn.edu/real.html
+  free: true
+
+- title: "Probability: Theory and Examples"
+  level: grad
+  rating: 5
+  author: Rick Durrett
+  topic: Probability
+  note: The standard measure-theoretic probability text. Dense, with excellent exercises.
+  url: https://services.math.duke.edu/~rtd/PTE/pte.html
+  free: true

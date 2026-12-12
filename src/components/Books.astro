@@ -1,0 +1,193 @@
+---
+// "Books to get started": collapsible shelves by topic, from content/books.yaml.
+import { getCollection } from 'astro:content';
+interface Props {
+  title?: string;
+}
+const { title = 'Books to get started' } = Astro.props;
+const books = (await getCollection('books')).sort((a, b) => Number(a.id) - Number(b.id));
+const topics = [...new Set(books.map((b) => b.data.topic))];
+---
+
+{
+  books.length > 0 && (
+<section aria-labelledby="books">
+          <div class="section-title"><h2 id="books">{title}</h2></div>
+          <p class="muted books-intro">
+            Where I'd send someone who wants to learn real mathematics, by topic. Each book is marked
+            <span class="lvl intro">intro</span>, <span class="lvl undergrad">undergrad</span> or
+            <span class="lvl grad">grad</span>, and <span class="free">free</span> means it's legally online.
+          </p>
+          <div class="shelves">
+            {topics.map((topic, i) => {
+              const list = books.filter((b) => b.data.topic === topic);
+              return (
+                <details class="shelf" open={i === 0}>
+                  <summary>
+                    <span class="shelf-name">{topic}</span>
+                    <span class="shelf-n mono">
+                      {list.length} book{list.length === 1 ? '' : 's'}
+                    </span>
+                    <svg class="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </summary>
+                  <ul class="books">
+                    {list.map(({ data: b }) => (
+                      <li class="book">
+                        <div class="b-main">
+                          <p class="b-title">
+                            {b.url ? <a href={b.url}>{b.title}</a> : b.title}
+                            <span class="b-author">{b.author}</span>
+                          </p>
+                          {b.note && <p class="b-note">{b.note}</p>}
+                        </div>
+                        <div class="b-tags">
+                          <span class:list={['lvl', b.level]}>{b.level}</span>
+                          {b.free && <span class="free">free</span>}
+                          {b.rating && (
+                            <span class="stars" role="img" aria-label={`${b.rating} out of 5`}>
+                              {'★'.repeat(b.rating)}
+                              <span class="off">{'★'.repeat(5 - b.rating)}</span>
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              );
+            })}
+          </div>
+        </section>
+  )
+}
+
+<style>
+  .books-intro {
+    margin-top: -4px;
+    line-height: 1.9;
+  }
+  .books-intro span {
+    margin: 0 3px;
+  }
+  .shelves {
+    margin-top: 18px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .shelf + .shelf {
+    border-top: 1px solid var(--border);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    background: var(--surface-2);
+  }
+  .shelf-name {
+    font: 600 18px var(--font-serif);
+  }
+  .shelf-n {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--faint);
+  }
+  .chev {
+    color: var(--faint);
+    transition: transform 0.2s;
+  }
+  .shelf[open] .chev {
+    transform: rotate(180deg);
+  }
+  .books {
+    list-style: none;
+    margin: 0;
+    padding: 0 20px 8px;
+  }
+  .book {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 20px;
+    padding: 12px 0;
+    border-top: 1px dashed var(--border);
+  }
+  .b-main {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+  .book p {
+    margin: 0;
+  }
+  .b-title {
+    font: 600 16.5px/1.35 var(--font-serif);
+  }
+  .b-title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .b-title a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .b-author {
+    margin-left: 8px;
+    font: 400 13px var(--font-sans);
+    color: var(--faint);
+  }
+  .b-note {
+    margin-top: 3px !important;
+    font-size: 14.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .b-tags {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+  .lvl,
+  .free {
+    display: inline-block;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid;
+    font: 11px/1.8 var(--font-mono);
+  }
+  .lvl.intro {
+    color: var(--accent);
+    border-color: var(--accent-soft);
+  }
+  .lvl.undergrad {
+    color: var(--warm);
+    border-color: color-mix(in srgb, var(--warm) 40%, transparent);
+  }
+  .lvl.grad {
+    color: var(--rose);
+    border-color: color-mix(in srgb, var(--rose) 40%, transparent);
+  }
+  .free {
+    color: var(--muted);
+    border-color: var(--border-strong);
+  }
+  .stars {
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--warm);
+    min-width: 76px;
+    text-align: right;
+  }
+  .stars .off {
+    color: var(--border-strong);
+  }
+</style>

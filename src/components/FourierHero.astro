@@ -1,0 +1,175 @@
+---
+// Homepage hero: epicycles drawing a Fourier series. It cycles through a
+// square, sawtooth and triangle wave. ~1 KB of JS, paused when off screen,
+// and drawn as a still frame for people who prefer reduced motion.
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+
+const formulas = [
+  String.raw`f(t) = \frac{4}{\pi} \sum_{k \text{ odd}} \frac{\sin kt}{k}`,
+  String.raw`f(t) = \frac{2}{\pi} \sum_{n=1}^{\infty} \frac{(-1)^{n+1}}{n} \sin nt`,
+  String.raw`f(t) = \frac{8}{\pi^2} \sum_{k \text{ odd}} \frac{(-1)^{\frac{k-1}{2}}}{k^2} \sin kt`,
+];
+const names = ['square wave', 'sawtooth wave', 'triangle wave'];
+const html = formulas.map((f) => katex.renderToString(f, { throwOnError: false, displayMode: true }));
+---
+
+<figure class="fourier" aria-label="Animation: rotating circles drawing a Fourier series">
+  <canvas width="440" height="300" aria-hidden="true"></canvas>
+  <figcaption>
+    {
+      html.map((h, i) => (
+        <span class="formula" data-i={i} hidden={i !== 0}>
+          <span class="name">{names[i]}</span>
+          <span class="tex" set:html={h} />
+        </span>
+      ))
+    }
+  </figcaption>
+</figure>
+
+<style>
+  .fourier {
+    margin: 0;
+    width: 100%;
+    max-width: 440px;
+  }
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  figcaption {
+    min-height: 92px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .formula {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    animation: fade 0.6s ease;
+  }
+  .formula[hidden] {
+    display: none;
+  }
+  .name {
+    font: 600 11.5px var(--font-sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--warm);
+  }
+  .tex {
+    font-size: 15px;
+    color: var(--text);
+  }
+  .tex :global(.katex-display) {
+    margin: 6px 0 0;
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  const fig = document.querySelector<HTMLElement>('.fourier');
+  const canvas = fig?.querySelector('canvas');
+  const ctx = canvas?.getContext('2d');
+  if (fig && canvas && ctx) {
+    const W = 440, H = 300, cx = 122, cy = 150, waveX = 250;
+    // The epicycle chain can reach (sum of amplitudes) x R from the centre; scale
+    // each wave so the chain always stays inside the canvas and left of the wave.
+    const REACH = 112;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.scale(dpr, dpr);
+
+    // [frequency, amplitude] pairs for each wave.
+    const series = [
+      Array.from({ length: 6 }, (_, k) => [2 * k + 1, (4 / Math.PI) / (2 * k + 1)]),
+      Array.from({ length: 7 }, (_, k) => [k + 1, ((2 / Math.PI) * (k % 2 ? -1 : 1)) / (k + 1)]),
+      Array.from({ length: 4 }, (_, k) => [2 * k + 1, ((8 / Math.PI ** 2) * (k % 2 ? -1 : 1)) / (2 * k + 1) ** 2]),
+    ];
+    const radii = series.map((sr) => Math.min(62, REACH / sr.reduce((t, [, a]) => t + Math.abs(a), 0)));
+    const formulas = fig.querySelectorAll<HTMLElement>('.formula');
+    let colors: Record<string, string> = {};
+    const readColors = () => {
+      const s = getComputedStyle(document.documentElement);
+      colors = { accent: s.getPropertyValue('--accent'), warm: s.getPropertyValue('--warm'), faint: s.getPropertyValue('--faint'), border: s.getPropertyValue('--border-strong') };
+    };
+    readColors();
+    new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    let t = 0, which = 0, wave: number[] = [], running = true, last = 0;
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      let x = cx, y = cy;
+      const R = radii[which];
+      ctx.lineWidth = 1;
+      for (const [n, a] of series[which]) {
+        const r = R * Math.abs(a);
+        ctx.strokeStyle = colors.border;
+        ctx.globalAlpha = 0.7;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        ctx.stroke();
+        const nx = x + R * a * Math.cos(n * t), ny = y - R * a * Math.sin(n * t);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = colors.accent;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(nx, ny);
+        ctx.stroke();
+        x = nx;
+        y = ny;
+      }
+      wave.unshift(y);
+      if (wave.length > W - waveX) wave.pop();
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = colors.faint;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(waveX, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = colors.warm;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      wave.forEach((wy, i) => (i ? ctx.lineTo(waveX + i, wy) : ctx.moveTo(waveX, wy)));
+      ctx.stroke();
+      ctx.fillStyle = colors.accent;
+      ctx.beginPath();
+      ctx.arc(x, y, 3.5, 0, 2 * Math.PI);
+      ctx.fill();
+    };
+    const step = (now: number) => {
+      if (!running) return;
+      const dt = Math.min((now - (last || now)) / 1000, 0.05);
+      last = now;
+      t += dt * 1.1;
+      if (t > 4 * Math.PI) {
+        // Next wave after two full periods.
+        t = 0;
+        wave = [];
+        formulas[which].hidden = true;
+        which = (which + 1) % series.length;
+        formulas[which].hidden = false;
+      }
+      draw();
+      requestAnimationFrame(step);
+    };
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (let i = 0; i < 190; i++) { t += 0.033; draw(); }
+    } else {
+      new IntersectionObserver(([e]) => {
+        running = e.isIntersecting;
+        if (running) { last = 0; requestAnimationFrame(step); }
+      }).observe(canvas);
+    }
+  }
+</script>

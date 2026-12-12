@@ -1,0 +1,518 @@
+/* ── Post layout: TOC | article | margin notes ──────────── */
+.post-grid {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 56px 24px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: center;
+}
+.toc {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .post-grid {
+    grid-template-columns: 200px minmax(0, 680px) 1fr;
+    gap: 48px;
+  }
+  .toc {
+    display: block;
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    font: 13px/1.5 var(--font-mono);
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+  }
+}
+.toc-title {
+  margin: 0 0 14px;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.toc-list {
+  border-left: 1px solid var(--border);
+}
+.toc a {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 6px 0 6px 16px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.toc a::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform 0.2s;
+}
+.toc a:hover {
+  color: var(--text);
+}
+.toc a.active {
+  color: var(--accent);
+}
+.toc a.active::before {
+  transform: scaleY(1);
+}
+.toc-num {
+  color: var(--faint);
+  font-size: 11px;
+  padding-top: 2px;
+}
+.toc a.active .toc-num {
+  color: var(--accent);
+}
+.toc-sub a {
+  padding-left: 46px;
+  font-size: 12.5px;
+}
+.toc-sub a::before {
+  background: var(--accent-soft);
+}
+.toc-sub a.active::before {
+  background: var(--accent);
+}
+.toc-top {
+  margin-top: 16px;
+  padding-left: 0 !important;
+  font-size: 12px;
+  color: var(--faint) !important;
+}
+.toc-top::before {
+  display: none;
+}
+
+.post-header .crumb {
+  font: 13px var(--font-mono);
+  color: var(--faint);
+}
+.post-header .crumb a {
+  color: inherit;
+  display: inline-block;
+  padding: 6px 0;
+  margin: -6px 0;
+}
+.post-header h1 {
+  margin: 10px 0 0;
+  font-size: clamp(32px, 7vw, 48px);
+  line-height: 1.1;
+  overflow-wrap: break-word;
+}
+.post-header .meta {
+  margin: 16px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  font: 13px var(--font-mono);
+  color: var(--faint);
+}
+
+/* ── Prose ──────────────────────────────────────────────── */
+.prose {
+  margin-top: 36px;
+}
+.prose > * + * {
+  margin-top: 1.1em;
+}
+.prose p,
+.prose ul,
+.prose ol {
+  margin-bottom: 0;
+}
+.prose h2 {
+  font-size: 28px;
+  margin: 2.2em 0 0.6em;
+}
+.prose h3 {
+  font-size: 22px;
+  margin: 1.8em 0 0.5em;
+}
+.prose li + li {
+  margin-top: 0.3em;
+}
+.prose blockquote {
+  margin-left: 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--muted);
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.5em 0;
+}
+.prose img {
+  border-radius: 8px;
+}
+.prose table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+  font-size: 15px;
+}
+.prose th,
+.prose td {
+  border-bottom: 1px solid var(--border);
+  padding: 8px 12px;
+  text-align: left;
+}
+.prose :not(pre) > code {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.prose h2 a,
+.prose h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Code blocks (Shiki, dual theme) */
+.prose pre.astro-code {
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.6;
+  background-color: var(--surface) !important;
+}
+.astro-code,
+.astro-code span {
+  color: var(--shiki-dark);
+}
+:root[data-theme='light'] .astro-code,
+:root[data-theme='light'] .astro-code span {
+  color: var(--shiki-light);
+}
+
+/* Math */
+.katex {
+  font-size: 1.12em;
+}
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+  margin: 1.2em 0;
+}
+.katex-display > .katex {
+  font-size: 1.2em;
+}
+.eq-anchor {
+  display: block;
+  position: relative;
+  top: -24px;
+}
+a.xref {
+  text-decoration: none;
+  font-family: var(--font-serif);
+}
+a.xref:hover {
+  text-decoration: underline;
+}
+:target + .katex-display,
+.env:target,
+.problem:target {
+  animation: flash 1.2s ease-out;
+}
+@keyframes flash {
+  from {
+    background: var(--accent-bg);
+  }
+}
+
+/* ── Theorem-like environments ──────────────────────────── */
+.env {
+  margin: 1.4em 0;
+}
+.env > * + * {
+  margin-top: 0.8em;
+}
+.env > p {
+  margin-bottom: 0;
+}
+.env-head strong {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.env-theorem,
+.env-lemma,
+.env-proposition,
+.env-corollary,
+.env-conjecture {
+  padding: 18px 22px;
+  border: 1px solid var(--accent-soft);
+  background: var(--accent-bg);
+  border-radius: var(--radius);
+}
+.env-theorem > p,
+.env-lemma > p,
+.env-proposition > p,
+.env-corollary > p,
+.env-conjecture > p {
+  font-style: italic;
+  font-family: var(--font-serif);
+  font-size: 1.06em;
+}
+.env-theorem .env-head,
+.env-lemma .env-head,
+.env-proposition .env-head,
+.env-corollary .env-head,
+.env-conjecture .env-head {
+  font-style: normal;
+}
+.env-definition {
+  padding: 18px 22px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+.env-example .env-head strong,
+.env-remark .env-head strong,
+.env-exercise .env-head strong {
+  color: var(--muted);
+}
+.env-proof {
+  padding: 0 22px;
+}
+.env-proof .env-head em {
+  color: var(--muted);
+}
+.env-proof > :last-child::after {
+  content: '∎';
+  float: right;
+  color: var(--faint);
+  margin-left: 12px;
+}
+
+/* ── Problems ───────────────────────────────────────────── */
+.problem {
+  margin: 1.6em 0;
+  padding: 20px 22px;
+  border: 1px solid var(--warm-soft);
+  background: var(--warm-bg);
+  border-radius: var(--radius);
+}
+.problem > * + * {
+  margin-top: 0.8em;
+}
+.problem-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font: 13px var(--font-mono);
+}
+.problem-label {
+  color: var(--warm);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.problem-meta {
+  color: var(--muted);
+}
+details.reveal {
+  border-radius: 8px;
+}
+details.reveal + details.reveal {
+  margin-top: 8px;
+}
+details.reveal > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--warm-soft);
+  border-radius: 8px;
+  color: var(--warm);
+  font: 14px var(--font-mono);
+  cursor: pointer;
+  list-style: none;
+  text-transform: lowercase;
+}
+details.reveal > summary::-webkit-details-marker {
+  display: none;
+}
+details.reveal > summary::before {
+  content: 'show ';
+}
+details.reveal[open] > summary::before {
+  content: 'hide ';
+}
+details.reveal[open] {
+  background: var(--warm-bg-2);
+  padding: 0 16px 14px;
+}
+details.reveal[open] > summary {
+  margin: 12px 0 4px;
+}
+details.reveal > :not(summary) {
+  color: var(--warm-text);
+}
+details.reveal > * + * {
+  margin-top: 0.7em;
+}
+
+/* Callouts (:::note, :::warning, ...) */
+.callout {
+  margin: 1.4em 0;
+  padding: 14px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.callout-title {
+  font: 600 13px var(--font-mono);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── Sidenotes (Tufte-style, no JS) ─────────────────────── */
+.sn-ref {
+  font: 600 11px var(--font-mono);
+  color: var(--accent);
+  vertical-align: super;
+  line-height: 0;
+  padding: 0 1px;
+  cursor: pointer;
+}
+.sn-toggle {
+  display: none;
+}
+.sidenote {
+  display: none;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.sn-num {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+.sn-toggle:checked + .sidenote {
+  display: block;
+  margin: 10px 0;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-radius: 8px;
+}
+/* Margin notes need TOC + text + a 268px margin: about 1300px of screen. */
+@media (min-width: 1300px) {
+  .sn-ref {
+    cursor: default;
+  }
+  .sidenote,
+  .sn-toggle:checked + .sidenote {
+    display: block;
+    float: right;
+    clear: right;
+    width: 220px;
+    margin: 0 -268px 12px 0;
+    padding: 0;
+    background: none;
+    position: relative;
+  }
+}
+
+/* ── Figures ────────────────────────────────────────────── */
+figure {
+  margin: 1.6em 0;
+}
+figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--faint);
+}
+figure.tikz,
+figure.plot {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+  overflow-x: auto;
+}
+figure.tikz svg {
+  color: var(--text);
+  max-width: 100%;
+  height: auto;
+}
+figure.tikz figcaption,
+figure.plot figcaption {
+  text-align: left;
+}
+
+/* ── Citations ──────────────────────────────────────────── */
+#refs {
+  margin-top: 3em;
+  padding-top: 1.2em;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+  color: var(--muted);
+}
+#refs::before {
+  content: 'References';
+  display: block;
+  font: 600 22px var(--font-serif);
+  color: var(--text);
+  margin-bottom: 12px;
+}
+#refs .csl-entry {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+#refs .csl-left-margin {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  min-width: 2em;
+}
+
+/* ── After the article ──────────────────────────────────── */
+.post-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+}
+.post-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 10px 0;
+}
+.post-nav a:hover {
+  color: var(--accent);
+}
+.comments {
+  margin-top: 32px;
+}
+.comments h2 {
+  font-size: 22px;
+}

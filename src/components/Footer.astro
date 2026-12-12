@@ -1,0 +1,11 @@
+---
+import { SITE } from '../config';
+import SocialLinks from './SocialLinks.astro';
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© {new Date().getFullYear()} {SITE.name} · built with Astro + KaTeX</span>
+    <SocialLinks />
+  </div>
+</footer>

@@ -1,0 +1,182 @@
+---
+import Base from '../../layouts/Base.astro';
+import NoteList from '../../components/NoteList.astro';
+import { getCourses, getNotes } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const courses = await getCourses();
+  const notes = await getNotes();
+  return courses.map((c) => ({ params: { course: c.key }, props: { c, notes: notes.filter((n) => n.course === c.key) } }));
+}
+const { c, notes } = Astro.props;
+const info = [
+  ['Schedule', c.schedule],
+  ['Location', c.location],
+  ['Office hours', c.office_hours],
+].filter(([, v]) => v) as [string, string][];
+---
+
+<Base title={[c.code, c.course].filter(Boolean).join(' · ')} description={c.description ?? `${c.course}, ${c.term}`}>
+  <div class="wrap" style="max-width: 920px">
+    <header class="page-head course-head">
+      <p class="eyebrow"><span><a href="/teaching/">Teaching</a> / {c.term}</span></p>
+      <h1>
+        {c.code && <span class="code mono">{c.code}</span>}
+        {c.course}
+      </h1>
+      <p class="role">
+        {c.role}
+        {c.institution && <> · {c.institution}</>}
+        {c.current && <span class="live mono">this semester</span>}
+      </p>
+      {c.description && <p>{c.description}</p>}
+      {
+        info.length > 0 && (
+          <dl class="info">
+            {info.map(([k, v]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+      {
+        (c.syllabus || c.url) && (
+          <div class="hero-links">
+            {c.syllabus && (
+              <a class="btn btn-primary" href={c.syllabus}>
+                Syllabus
+              </a>
+            )}
+            {c.url && (
+              <a class="btn" href={c.url}>
+                Course website →
+              </a>
+            )}
+          </div>
+        )
+      }
+    </header>
+
+    <section aria-labelledby="notes">
+      <div class="section-title"><h2 id="notes">Notes &amp; handouts</h2></div>
+      <NoteList groups={[{ title: 'Notes', list: notes }]} headings={false} empty="Notes for this course will be posted here before class." />
+    </section>
+
+    {
+      c.reviews.length > 0 && (
+        <section aria-labelledby="feedback">
+          <div class="section-title"><h2 id="feedback">Student feedback</h2></div>
+          <div class="r-grid">
+            {c.reviews.map((r) => (
+              <figure class="review">
+                <blockquote>{r.quote}</blockquote>
+                {r.source && <figcaption>{r.source}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <p class="back mono"><a href="/teaching/">← all courses</a> · <a href="/notes/">notes library</a></p>
+  </div>
+</Base>
+
+<style>
+  .course-head h1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+  }
+  .code {
+    font-size: 0.42em;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-soft);
+    border-radius: 8px;
+    padding: 2px 10px;
+    align-self: center;
+  }
+  .role {
+    margin-top: 8px !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+  }
+  .live {
+    font-size: 12.5px;
+    color: var(--warm);
+  }
+  .live::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 1px;
+  }
+  .info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    margin: 24px 0 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--border);
+    max-width: none !important;
+  }
+  .info div {
+    padding: 14px 18px;
+    background: var(--surface);
+  }
+  .info dt {
+    font: 600 11px var(--font-sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .info dd {
+    margin: 4px 0 0;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .r-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+    gap: 16px 28px;
+  }
+  .review {
+    margin: 0;
+    padding: 4px 0 4px 18px;
+    border-left: 2px solid var(--accent-soft);
+  }
+  .review blockquote {
+    margin: 0;
+    font: italic 18px/1.5 var(--font-serif);
+  }
+  .review figcaption {
+    margin-top: 8px;
+    font: 12px var(--font-mono);
+    color: var(--faint);
+  }
+  .back {
+    margin: 56px 0 24px;
+    font-size: 13px;
+    color: var(--faint);
+  }
+</style>

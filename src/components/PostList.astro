@@ -1,0 +1,122 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { isoDate, readingTime, slugify } from '../lib/site';
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+const { posts } = Astro.props;
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+
+{
+  posts.length ? (
+    <ul class="post-list">
+      {posts.map((p) => (
+        <li
+          class="post-item"
+          data-tags={p.data.tags.map(slugify).join(' ')}
+          data-search={[p.data.title, p.data.description ?? '', ...p.data.tags].join(' ').toLowerCase()}
+        >
+          <time class="pi-date" datetime={isoDate(p.data.date)}>
+            {fmt(p.data.date)}
+            <span>{p.data.date.getUTCFullYear()}</span>
+          </time>
+          <div class="pi-body">
+            <a class="pi-title" href={`/blog/${p.id}/`}>
+              {p.data.title}
+            </a>
+            {p.data.description && <p class="pi-desc">{p.data.description}</p>}
+            <p class="pi-meta">
+              <span>{readingTime(p.body)} min read</span>
+              {p.data.tags.map((t) => (
+                <a href={`/blog/tags/${slugify(t)}/`}>#{t}</a>
+              ))}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="empty">No posts yet.</p>
+  )
+}
+
+<style>
+  .post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+  .post-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 24px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pi-date {
+    font: 13px/1.5 var(--font-mono);
+    color: var(--muted);
+    padding-top: 5px;
+  }
+  .pi-date span {
+    display: block;
+    color: var(--faint);
+    font-size: 12px;
+  }
+  .pi-title {
+    font: 600 22px/1.25 var(--font-serif);
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  /* Whole row is clickable; tag links stay on top. */
+  .pi-title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .post-item:hover .pi-title {
+    color: var(--accent);
+  }
+  .pi-desc {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.55;
+    max-width: 640px;
+  }
+  .pi-meta {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 10px 0 0;
+    font: 12.5px var(--font-mono);
+    color: var(--faint);
+  }
+  .pi-meta a {
+    position: relative;
+    z-index: 1;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .pi-meta a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 560px) {
+    .post-item {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .pi-date {
+      padding: 0;
+    }
+    .pi-date span {
+      display: inline;
+      margin-left: 6px;
+    }
+  }
+</style>

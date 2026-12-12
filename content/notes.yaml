@@ -1,0 +1,23 @@
+# Notes, handouts and slides.
+# Easiest: npm run add-note path/to/file.pdf "Title" <course id or topic>
+#   e.g. npm run add-note week3.pdf "Week 3: sequences" math151-fall25   -> on that course's page
+#        npm run add-note measure.pdf "Measure theory cheat sheet" Analysis -> in the /notes library
+# Fields:
+#   title  required
+#   file   required: /notes/<file> for a file in public/notes/, or a full URL
+#   date   required: YYYY-MM-DD
+#   course optional: a course id from courses.yaml (shows on that course's page)
+#   topic  optional: for library notes, groups them on /notes (e.g. Analysis, Probability)
+#   description optional
+
+- title: "[Placeholder] Limits and the epsilon-delta definition"
+  file: /notes/sample-limits.pdf
+  date: 2025-09-15
+  course: math151-fall25
+  description: A two-page handout with worked examples.
+
+- title: "[Placeholder] Epsilon-delta proofs, step by step"
+  file: /notes/sample-limits.pdf
+  date: 2025-08-20
+  topic: Analysis
+  description: How to find delta, with three worked examples.

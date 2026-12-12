@@ -1,0 +1,34 @@
+# Courses. Each one gets its own page at /teaching/<id>/ (give that link to students).
+# Fields:
+#   id          required: short, unique, used in the URL and in notes.yaml (e.g. math151-fall25)
+#   course, role, term   required
+#   current     optional: true for this semester's courses (shown at the top of /teaching)
+#   code, institution, description, schedule, office_hours, location   optional
+#   syllabus, url        optional links (a file in public/ like /notes/syllabus.pdf, or a full URL)
+#   reviews     optional list of student comments: quote required, source optional.
+#               Only post quotes you're allowed to share.
+
+- id: math151-fall25
+  current: true
+  course: "[Placeholder] Calculus I"
+  code: MATH 151
+  role: Teaching Assistant
+  term: Fall 2025
+  institution: Texas A&M University
+  description: Recitations and office hours for first-semester calculus. Handouts and worksheets for each week are posted here before class.
+  schedule: "[Placeholder] Recitation Tue/Thu 10:20–11:10"
+  location: "[Placeholder] BLOC 164"
+  office_hours: "[Placeholder] Wed 2–4 pm, BLOC 5xx"
+  reviews:
+    - quote: "[Placeholder] Explained every proof twice: once rigorously, once with a picture. Office hours were the best part of my week."
+      source: anonymous course evaluation
+    - quote: "[Placeholder] Made recitations feel like solving puzzles together instead of copying solutions."
+      source: anonymous course evaluation
+
+- id: math152-spring25
+  course: "[Placeholder] Calculus II"
+  code: MATH 152
+  role: Teaching Assistant
+  term: Spring 2025
+  institution: Texas A&M University
+  description: Recitations for second-semester calculus.

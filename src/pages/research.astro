@@ -1,0 +1,100 @@
+---
+import 'katex/dist/katex.min.css';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+import { getPapers, mathText, isoDate, type Paper } from '../lib/site';
+
+const papers = getPapers();
+const groups: [string, Paper[]][] = [
+  ['Publications', papers.filter((p) => p.published)],
+  ['Preprints', papers.filter((p) => !p.published)],
+];
+const talks = (await getCollection('talks')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const me = SITE.name;
+---
+
+<Base title="Research" description={`Papers, preprints and talks by ${SITE.name}.`}>
+  <div class="wrap" style="max-width: 860px">
+    <header class="page-head">
+      <p class="eyebrow">Papers &amp; talks</p>
+      <h1>Research</h1>
+      <p>Papers, preprints and talks in analysis and probability.</p>
+    </header>
+
+    {papers.length === 0 && <p class="empty">Papers will appear here.</p>}
+    {
+      groups.map(
+        ([name, list]) =>
+          list.length > 0 && (
+            <section aria-labelledby={name}>
+              <div class="section-title">
+                <h2 id={name}>{name}</h2>
+              </div>
+              <ol class="entries">
+                {list.map((p) => (
+                  <li class="entry" id={p.key}>
+                    <h3 set:html={mathText(p.title)} />
+                    <p class="meta">
+                      {p.authors.map((a, i) => (
+                        <>
+                          {a === me ? <strong>{a}</strong> : a}
+                          {i < p.authors.length - 1 && ', '}
+                        </>
+                      ))}
+                    </p>
+                    <p class="meta">
+                      <em>{p.venue}</em>
+                      {p.year > 0 && <> · {p.year}</>}
+                    </p>
+                    <div class="links">
+                      {p.links.map((l) => (
+                        <a href={l.href}>{l.label}</a>
+                      ))}
+                    </div>
+                    {p.abstract && (
+                      <details>
+                        <summary>abstract</summary>
+                        <p set:html={mathText(p.abstract)} />
+                      </details>
+                    )}
+                    <details>
+                      <summary>bibtex</summary>
+                      <pre>{p.bibtex}</pre>
+                    </details>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ),
+      )
+    }
+
+    <section aria-labelledby="talks">
+      <div class="section-title"><h2 id="talks">Talks</h2></div>
+      {
+        talks.length ? (
+          <ol class="entries">
+            {talks.map(({ data: t }) => (
+              <li class="entry">
+                <h3>{t.url ? <a href={t.url}>{t.title}</a> : t.title}</h3>
+                <p class="meta">
+                  {t.event}
+                  {t.location && <> · {t.location}</>} · <span class="mono">{isoDate(t.date)}</span>
+                </p>
+                {(t.slides || t.video) && (
+                  <div class="links">
+                    {t.slides && <a href={t.slides}>slides</a>}
+                    {t.video && <a href={t.video}>video</a>}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="empty">Talks will appear here.</p>
+        )
+      }
+    </section>
+  </div>
+</Base>
