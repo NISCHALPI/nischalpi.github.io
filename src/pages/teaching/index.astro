@@ -220,14 +220,14 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'n
     align-items: center;
     gap: 16px;
     margin: 56px 0 24px;
-  }
-  .library + .library {
-    margin-top: -12px;
     padding: 20px 24px;
     border: 1px dashed var(--border-strong);
     border-radius: 14px;
     color: var(--text);
     text-decoration: none;
+  }
+  .library + .library {
+    margin-top: -12px;
   }
   .library:hover {
     border-color: var(--accent);
