@@ -90,7 +90,15 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'n
         <span class="muted">Notes on other topics and books to get started in mathematics.</span>
       </span>
       <span class="go">Browse →</span>
-    </a>    )}
+    </a>
+    )}
+    <a class="library" href="/timer/">
+      <span>
+        <strong>Exam timer</strong>
+        <span class="muted">A clean countdown for exams and quizzes, with half-time and final-minutes alerts.</span>
+      </span>
+      <span class="go">Open →</span>
+    </a>
 
   </div>
 </Base>
@@ -212,6 +220,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'n
     align-items: center;
     gap: 16px;
     margin: 56px 0 24px;
+  }
+  .library + .library {
+    margin-top: -12px;
     padding: 20px 24px;
     border: 1px dashed var(--border-strong);
     border-radius: 14px;

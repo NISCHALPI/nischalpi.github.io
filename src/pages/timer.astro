@@ -1,0 +1,583 @@
+---
+// Exam / quiz timer. Runs entirely in the browser: no ads, no tracking.
+// Keeps time from a fixed end moment, so it stays accurate if the tab sleeps,
+// and survives a page reload.
+import Base from '../layouts/Base.astro';
+const presets = [5, 10, 15, 20, 30, 45, 50, 60, 75, 90, 120, 180];
+---
+
+<Base title="Exam timer" description="A clean timer for exams and quizzes, with half-time and final-minutes alerts.">
+  <div class="wrap" style="max-width: 980px">
+    <header class="page-head">
+      <p class="eyebrow">Tools</p>
+      <h1>Exam timer</h1>
+      <p>For exams and quizzes. Alerts at half time, 5 minutes and 2 minutes left, and the clock turns red near the end. Press <kbd>F</kbd> for fullscreen on a projector.</p>
+    </header>
+
+    <section class="timer" id="timer" data-phase="idle" aria-label="Timer">
+      <input class="t-label" id="t-label" type="text" placeholder="Exam name (optional)" maxlength="80" aria-label="Exam name" />
+
+      <div class="t-face">
+        <p class="t-time" id="t-time" aria-live="off">50:00</p>
+        <p class="t-sub mono" id="t-sub">Choose a length, then start.</p>
+      </div>
+
+      <div class="t-bar" aria-hidden="true">
+        <div class="t-fill" id="t-fill"></div>
+        <span class="t-tick" id="tick-half" title="Half time"></span>
+        <span class="t-tick" id="tick-5" title="5 minutes left"></span>
+        <span class="t-tick" id="tick-2" title="2 minutes left"></span>
+      </div>
+
+      <div class="t-alert" id="t-alert" role="status" aria-live="assertive"></div>
+
+      <div class="t-controls">
+        <button type="button" class="btn btn-primary t-main" id="t-start">Start</button>
+        <button type="button" class="btn" id="t-minus" aria-label="Remove one minute">−1 min</button>
+        <button type="button" class="btn" id="t-plus" aria-label="Add one minute">+1 min</button>
+        <button type="button" class="btn" id="t-reset">Reset</button>
+        <button type="button" class="btn" id="t-full" aria-label="Fullscreen">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span class="sr-only">Fullscreen</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="setup" id="setup" aria-label="Timer settings">
+      <div class="presets" role="group" aria-label="Length">
+        {
+          presets.map((m) => (
+            <button type="button" data-min={m} aria-pressed={m === 50 ? 'true' : 'false'}>
+              {m >= 60 && m % 60 === 0 ? `${m / 60} h` : m > 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m} min`}
+            </button>
+          ))
+        }
+      </div>
+      <form class="custom" id="custom">
+        <label>Custom <input id="c-h" type="number" min="0" max="12" step="1" value="0" inputmode="numeric" aria-label="Hours" /> h</label>
+        <label><input id="c-m" type="number" min="0" max="59" step="1" value="50" inputmode="numeric" aria-label="Minutes" /> min</label>
+        <button type="submit" class="btn">Set</button>
+        <p class="c-err" id="c-err" hidden>Enter a length between 1 minute and 12 hours.</p>
+      </form>
+      <div class="opts">
+        <label><input type="checkbox" id="o-sound" checked /> Chime</label>
+        <label><input type="checkbox" id="o-flash" checked /> Flash the screen</label>
+        <label><input type="checkbox" id="o-notify" /> Desktop notifications</label>
+      </div>
+      <p class="keys mono"><kbd>Space</kbd> start / pause · <kbd>F</kbd> fullscreen · <kbd>+</kbd> / <kbd>−</kbd> one minute · <kbd>R</kbd> reset</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  kbd {
+    font: 12px var(--font-mono);
+    padding: 1px 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .timer {
+    --c: var(--accent);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 28px clamp(16px, 4vw, 40px) 30px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    transition: background 0.4s, border-color 0.4s;
+  }
+  .timer[data-phase='warn'] {
+    --c: var(--warm);
+  }
+  .timer[data-phase='danger'],
+  .timer[data-phase='over'] {
+    --c: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  }
+  .timer[data-phase='over'] {
+    background: var(--danger-bg);
+  }
+  .t-label {
+    width: 100%;
+    max-width: 640px;
+    border: 0;
+    border-bottom: 1px dashed transparent;
+    background: none;
+    color: var(--muted);
+    font: 600 clamp(18px, 2.4vw, 24px) var(--font-serif);
+    text-align: center;
+    padding: 4px;
+  }
+  .t-label:hover,
+  .t-label:focus {
+    border-bottom-color: var(--border-strong);
+    outline: none;
+    color: var(--text);
+  }
+  .t-face {
+    text-align: center;
+  }
+  .t-time {
+    margin: 0;
+    font: 500 clamp(64px, 17vw, 168px) / 1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: var(--c);
+    transition: color 0.4s;
+  }
+  .t-sub {
+    margin: 10px 0 0;
+    font-size: 14px;
+    color: var(--faint);
+  }
+  .t-bar {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--surface-2);
+  }
+  .t-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: inherit;
+    background: var(--c);
+    transition: background 0.4s;
+  }
+  .t-tick {
+    position: absolute;
+    top: -4px;
+    width: 2px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--border-strong);
+  }
+  .t-tick[hidden] {
+    display: none;
+  }
+  .t-alert {
+    min-height: 34px;
+    font: 600 clamp(18px, 2.6vw, 26px) var(--font-sans);
+    color: var(--c);
+    text-align: center;
+  }
+  .t-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .t-controls .btn {
+    background: var(--surface-2);
+    cursor: pointer;
+    font: 600 15px var(--font-sans);
+  }
+  .t-controls .t-main {
+    min-width: 128px;
+    justify-content: center;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  /* Flash: the whole card pulses three times. */
+  .timer.flash {
+    animation: flash 0.6s ease-in-out 3;
+  }
+  .timer[data-phase='over'] .t-time {
+    animation: blink 1s steps(2, start) infinite;
+  }
+  @keyframes flash {
+    50% {
+      background: color-mix(in srgb, var(--c) 28%, var(--surface));
+      border-color: var(--c);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 35%, transparent);
+    }
+  }
+  @keyframes blink {
+    to {
+      opacity: 0.35;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .timer.flash {
+      animation: none;
+      outline: 4px solid var(--c);
+    }
+    .timer[data-phase='over'] .t-time {
+      animation: none;
+    }
+  }
+  /* Fullscreen: just the timer, as big as the screen allows. */
+  .timer:fullscreen {
+    justify-content: center;
+    border: 0;
+    border-radius: 0;
+    padding: 4vh 4vw;
+  }
+  .timer:fullscreen .t-time {
+    font-size: min(26vw, 48vh);
+  }
+  .timer:fullscreen .t-label {
+    font-size: min(4vw, 6vh);
+  }
+  .timer:fullscreen .t-sub {
+    font-size: min(2vw, 3vh);
+  }
+  .timer:fullscreen .t-alert {
+    font-size: min(4vw, 6vh);
+  }
+  .timer:fullscreen .t-bar {
+    max-width: 80vw;
+    height: 12px;
+  }
+  .setup {
+    margin: 20px 0 40px;
+    padding: 22px clamp(16px, 4vw, 28px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    display: grid;
+    gap: 18px;
+  }
+  .timer:not([data-phase='idle']) ~ .setup .presets,
+  .timer:not([data-phase='idle']) ~ .setup .custom {
+    opacity: 0.5;
+  }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .presets button {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font: 14px var(--font-mono);
+    cursor: pointer;
+  }
+  .presets button:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .presets button[aria-pressed='true'] {
+    color: var(--accent);
+    border-color: var(--accent-soft);
+    background: var(--accent-bg);
+  }
+  .custom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .custom input {
+    width: 64px;
+    min-height: 40px;
+    margin: 0 4px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: 15px var(--font-mono);
+  }
+  .custom .btn {
+    min-height: 40px;
+    background: none;
+    cursor: pointer;
+  }
+  .c-err {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 13px;
+    color: var(--danger);
+  }
+  .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .opts label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    cursor: pointer;
+  }
+  .opts input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+  }
+  .keys {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--faint);
+    line-height: 2;
+  }
+</style>
+
+<script>
+  const MIN = 60_000;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const box = $('timer');
+  const timeEl = $('t-time');
+  const subEl = $('t-sub');
+  const fill = $('t-fill');
+  const alertEl = $('t-alert');
+  const startBtn = $<HTMLButtonElement>('t-start');
+  const label = $<HTMLInputElement>('t-label');
+  const ticks = { half: $('tick-half'), 5: $('tick-5'), 2: $('tick-2') };
+  const opt = { sound: $<HTMLInputElement>('o-sound'), flash: $<HTMLInputElement>('o-flash'), notify: $<HTMLInputElement>('o-notify') };
+  const presets = [...document.querySelectorAll<HTMLButtonElement>('.presets button')];
+
+  type State = { duration: number; endAt: number | null; left: number; label: string; fired: string[] };
+  const KEY = 'exam-timer';
+  let s: State = { duration: 50 * MIN, endAt: null, left: 50 * MIN, label: '', fired: [] };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && typeof saved.duration === 'number') s = saved;
+  } catch {}
+  for (const [k, el] of Object.entries(opt)) {
+    const v = localStorage.getItem(`${KEY}-${k}`);
+    if (v !== null) el.checked = v === '1';
+    el.addEventListener('change', () => localStorage.setItem(`${KEY}-${k}`, el.checked ? '1' : '0'));
+  }
+  const save = () => localStorage.setItem(KEY, JSON.stringify(s));
+
+  const remaining = () => (s.endAt ? s.endAt - Date.now() : s.left);
+  const running = () => s.endAt !== null;
+  const started = () => running() || s.left !== s.duration || s.fired.length > 0;
+
+  // ── Milestones ─────────────────────────────────────────────
+  const milestones = () => {
+    const d = s.duration;
+    const list: { key: string; at: number; text: string }[] = [];
+    const half = d / 2;
+    const near = (a: number, b: number) => Math.abs(a - b) < 30_000;
+    if (d >= 2 * MIN) list.push({ key: 'half', at: half, text: near(half, 5 * MIN) ? 'Half time · 5 minutes left' : near(half, 2 * MIN) ? 'Half time · 2 minutes left' : 'Half time' });
+    if (d > 5 * MIN && !near(half, 5 * MIN)) list.push({ key: '5', at: 5 * MIN, text: '5 minutes left' });
+    if (d > 2 * MIN && !near(half, 2 * MIN)) list.push({ key: '2', at: 2 * MIN, text: '2 minutes left' });
+    list.push({ key: 'end', at: 0, text: "Time's up" });
+    return list;
+  };
+  const placeTicks = () => {
+    const pos = (at: number) => `${(1 - at / s.duration) * 100}%`;
+    ticks.half.hidden = s.duration < 2 * MIN;
+    ticks.half.style.left = pos(s.duration / 2);
+    ticks[5].hidden = s.duration <= 5 * MIN;
+    ticks[5].style.left = pos(5 * MIN);
+    ticks[2].hidden = s.duration <= 2 * MIN;
+    ticks[2].style.left = pos(2 * MIN);
+  };
+
+  // ── Alerts: flash, chime, notification ─────────────────────
+  let audio: AudioContext | null = null;
+  const chime = (final: boolean) => {
+    if (!opt.sound.checked || !audio) return;
+    const notes = final ? [880, 660, 880, 660, 440] : [660, 880];
+    notes.forEach((f, i) => {
+      const o = audio!.createOscillator();
+      const g = audio!.createGain();
+      const t = audio!.currentTime + i * 0.22;
+      o.frequency.value = f;
+      o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      o.connect(g).connect(audio!.destination);
+      o.start(t);
+      o.stop(t + 0.22);
+    });
+  };
+  let alertTimer = 0;
+  const announce = (text: string, final = false) => {
+    alertEl.textContent = text;
+    clearTimeout(alertTimer);
+    if (!final) alertTimer = window.setTimeout(() => (alertEl.textContent = ''), 8000);
+    if (opt.flash.checked) {
+      box.classList.remove('flash');
+      void box.offsetWidth;
+      box.classList.add('flash');
+    }
+    chime(final);
+    if (opt.notify.checked && 'Notification' in window && Notification.permission === 'granted' && document.hidden) {
+      new Notification(text, { body: s.label || 'Exam timer', tag: 'exam-timer' });
+    }
+  };
+  opt.notify.addEventListener('change', async () => {
+    if (!opt.notify.checked || !('Notification' in window)) return;
+    if (Notification.permission === 'default') await Notification.requestPermission();
+    if (Notification.permission !== 'granted') {
+      opt.notify.checked = false;
+      alertEl.textContent = 'Notifications are blocked in this browser.';
+    }
+  });
+
+  // ── Display ────────────────────────────────────────────────
+  const fmt = (ms: number) => {
+    const t = Math.ceil(Math.abs(ms) / 1000);
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+    return (h ? `${h}:` : '') + `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  };
+  const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const phase = (left: number) => {
+    if (!started()) return 'idle';
+    if (left <= 0) return 'over';
+    const d = s.duration;
+    if (left <= (d > 2 * MIN ? 2 * MIN : d * 0.2)) return 'danger';
+    if (left <= (d > 5 * MIN ? 5 * MIN : d * 0.4)) return 'warn';
+    return 'run';
+  };
+  const render = () => {
+    const left = remaining();
+    const over = left <= 0 && started();
+    timeEl.textContent = over ? `+${fmt(left)}` : fmt(left);
+    box.dataset.phase = phase(left);
+    fill.style.width = `${Math.min(100, Math.max(0, (1 - left / s.duration) * 100))}%`;
+    if (running()) subEl.textContent = over ? `Time's up at ${clock(s.endAt!)} · counting overtime` : `Ends at ${clock(s.endAt!)}`;
+    else if (started()) subEl.textContent = over ? "Time's up" : `Paused · ${fmt(left)} left`;
+    else subEl.textContent = `${fmt(s.duration)} · press Start`;
+    startBtn.textContent = running() ? 'Pause' : started() && left > 0 ? 'Resume' : started() ? 'Stop' : 'Start';
+    document.title = running() || started() ? `${timeEl.textContent} · ${s.label || 'Exam timer'}` : 'Exam timer · Nischal Bhattarai';
+  };
+  const check = () => {
+    const left = remaining();
+    for (const m of milestones()) {
+      if (left <= m.at && !s.fired.includes(m.key)) {
+        s.fired.push(m.key);
+        save();
+        announce(m.text, m.key === 'end');
+      }
+    }
+  };
+  const loop = () => {
+    if (running()) check();
+    render();
+  };
+  setInterval(loop, 250);
+
+  // ── Controls ───────────────────────────────────────────────
+  let lock: { release(): Promise<void> } | null = null;
+  const keepAwake = async (on: boolean) => {
+    try {
+      if (on && 'wakeLock' in navigator && !lock) lock = await (navigator as any).wakeLock.request('screen');
+      if (!on && lock) {
+        await lock.release();
+        lock = null;
+      }
+    } catch {}
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && running()) {
+      lock = null;
+      keepAwake(true);
+    }
+  });
+
+  const setDuration = (ms: number) => {
+    s = { duration: ms, endAt: null, left: ms, label: label.value, fired: [] };
+    alertEl.textContent = '';
+    presets.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.min) * MIN === ms)));
+    placeTicks();
+    save();
+    render();
+  };
+  const toggle = () => {
+    audio ??= new AudioContext();
+    audio.resume();
+    if (running()) {
+      if (remaining() <= 0) {
+        // Stop overtime: freeze at the moment it was stopped.
+        s.left = remaining();
+      } else s.left = remaining();
+      s.endAt = null;
+      keepAwake(false);
+    } else {
+      if (remaining() <= 0 && started()) return reset();
+      s.endAt = Date.now() + s.left;
+      // Milestones already behind us (e.g. resumed after a reload) don't re-fire.
+      const left = remaining();
+      for (const m of milestones()) if (left < m.at - 1000 && !s.fired.includes(m.key)) s.fired.push(m.key);
+      keepAwake(true);
+    }
+    save();
+    render();
+  };
+  const adjust = (ms: number) => {
+    const left = Math.max(running() ? 1000 : MIN, remaining() + ms);
+    if (!started()) return setDuration(Math.max(MIN, Math.min(12 * 60 * MIN, s.duration + ms)));
+    if (ms > 0) s.duration += ms;
+    if (running()) s.endAt = Date.now() + left;
+    else s.left = left;
+    // Milestones that are ahead again can fire again.
+    s.fired = s.fired.filter((k) => {
+      const m = milestones().find((x) => x.key === k);
+      return m ? left <= m.at : false;
+    });
+    placeTicks();
+    save();
+    render();
+  };
+  const reset = () => {
+    keepAwake(false);
+    setDuration(s.duration);
+  };
+
+  startBtn.addEventListener('click', toggle);
+  $('t-plus').addEventListener('click', () => adjust(MIN));
+  $('t-minus').addEventListener('click', () => adjust(-MIN));
+  $('t-reset').addEventListener('click', reset);
+  const full = () => (document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen?.());
+  $('t-full').addEventListener('click', full);
+  presets.forEach((b) =>
+    b.addEventListener('click', () => {
+      if (running() && !confirm('A timer is running. Replace it?')) return;
+      setDuration(Number(b.dataset.min) * MIN);
+    }),
+  );
+  $('custom').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const h = Number(($('c-h') as HTMLInputElement).value) || 0;
+    const m = Number(($('c-m') as HTMLInputElement).value) || 0;
+    const ms = (h * 60 + m) * MIN;
+    const err = $('c-err');
+    err.hidden = ms >= MIN && ms <= 12 * 60 * MIN;
+    if (!err.hidden) return;
+    if (running() && !confirm('A timer is running. Replace it?')) return;
+    setDuration(ms);
+  });
+  ['c-h', 'c-m'].forEach((id) => $(id).addEventListener('input', () => ($('c-err').hidden = true)));
+  label.value = s.label;
+  label.addEventListener('input', () => {
+    s.label = label.value;
+    save();
+    render();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement).closest('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === ' ') {
+      e.preventDefault();
+      toggle();
+    } else if (e.key === 'f' || e.key === 'F') full();
+    else if (e.key === 'r' || e.key === 'R') reset();
+    else if (e.key === '+' || e.key === '=') adjust(MIN);
+    else if (e.key === '-' || e.key === '_') adjust(-MIN);
+  });
+
+  presets.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.min) * MIN === s.duration)));
+  placeTicks();
+  if (running()) keepAwake(true);
+  render();
+</script>

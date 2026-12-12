@@ -19,6 +19,8 @@
   --warm-bg-2: #2a2719;
   --warm-text: #efe4c0;
   --rose: #f0a6b0;
+  --danger: #ff7b72;
+  --danger-bg: #2a1716;
   --sky: #8ec5e8;
 
   --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
@@ -49,6 +51,8 @@
   --warm-bg-2: #f5edd0;
   --warm-text: #4a3d12;
   --rose: #a33b4e;
+  --danger: #b42318;
+  --danger-bg: #fdecea;
   --sky: #2b6a94;
 }
 

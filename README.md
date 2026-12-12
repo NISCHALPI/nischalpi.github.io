@@ -125,6 +125,7 @@ import Plot from '@components/Plot.astro';
 
 ## Built in
 
+- **Exam timer** at `/timer/`: no ads. It alerts at half time, 5 minutes and 2 minutes left (flash, chime, optional desktop notification), the clock turns yellow then red, and it has fullscreen for projectors. It keeps running through a page reload. Linked from Teaching and the current course page.
 - **Link previews:** each post gets a preview image (title, date, logo) for Slack, Discord, X and so on, made at build time.
 - **Phone home screen:** "Add to Home Screen" uses the logo icon.
 - **Printing:** posts and notes print in a light theme without menus; theorem and problem boxes aren't split across pages, and external links are spelled out.

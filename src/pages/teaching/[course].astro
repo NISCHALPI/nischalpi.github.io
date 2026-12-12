@@ -43,7 +43,7 @@ const info = [
         )
       }
       {
-        (c.syllabus || c.url) && (
+        (c.syllabus || c.url || c.current) && (
           <div class="hero-links">
             {c.syllabus && (
               <a class="btn btn-primary" href={c.syllabus}>
@@ -53,6 +53,11 @@ const info = [
             {c.url && (
               <a class="btn" href={c.url}>
                 Course website →
+              </a>
+            )}
+            {c.current && (
+              <a class="btn" href="/timer/">
+                Exam timer
               </a>
             )}
           </div>
