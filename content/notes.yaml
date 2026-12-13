@@ -10,14 +10,32 @@
 #   topic  optional: for library notes, groups them on /notes (e.g. Analysis, Probability)
 #   description optional
 
-- title: "[Placeholder] Limits and the epsilon-delta definition"
-  file: /notes/sample-limits.pdf
-  date: 2025-09-15
-  course: math151-fall25
-  description: A two-page handout with worked examples.
+- title: "Ball Convolutions And Approximate To Identity"
+  file: /notes/analysis-ball-convolutions-and-approximate-to-identity.pdf
+  date: 2026-12-13
+  topic: "Analysis"
+  # description: one line about what's inside
 
-- title: "[Placeholder] Epsilon-delta proofs, step by step"
-  file: /notes/sample-limits.pdf
-  date: 2025-08-20
-  topic: Analysis
-  description: How to find delta, with three worked examples.
+- title: "Laplace Operators On Forms"
+  file: /notes/dg-laplace-operator-on-forms.pdf
+  date: 2026-12-13
+  topic: "DG"
+  # description: one line about what's inside
+
+- title: "A Brief Survey On Concentration Inequalities"
+  file: /notes/probablity-concentrationinequalities.pdf
+  date: 2026-12-13
+  topic: "Probablity"
+  # description: one line about what's inside
+
+- title: "Selected Problem On Analysis Quals"
+  file: /notes/analysis-selected-problems-for-real-analysis-quals.pdf
+  date: 2026-12-13
+  topic: "Analysis"
+  # description: one line about what's inside
+
+- title: "Folland Solution To Excersice"
+  file: /notes/analysis-folland-solutions.pdf
+  date: 2026-12-13
+  topic: "Analysis"
+  # description: one line about what's inside

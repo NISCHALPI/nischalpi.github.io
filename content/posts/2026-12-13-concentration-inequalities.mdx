@@ -1,0 +1,230 @@
+---
+title: "A Brief Survey of Concentration Inequalities"
+date: 2026-12-13
+description: "From Markov to Bernstein: how each extra assumption on a random variable buys a sharper bound on its tail."
+tags: [probability, concentration-inequalities]
+---
+
+import Plot from '@components/Plot.astro';
+
+Concentration inequalities bound the tail probability $\Prob(\abs{X} \ge t)$ of a real random variable, and so measure how tightly $X$ clusters around its mean. How fast the tail decays depends on what we know about $X$: a first moment, higher moments, an exponential moment, boundedness, a variance. This post starts from the crudest bound and sharpens it one assumption at a time. The full write-up, with every computation, is in [my notes](/notes/probablity-concentrationinequalities.pdf).
+
+Throughout, $(\Omega, \mathcal{F}, \Prob)$ is a probability space and $X$ a real random variable on it.
+
+## Markov and its moment versions
+
+:::theorem[Markov's inequality]{#thm-markov}
+If $X \ge 0$, then for every $t \gt 0$,
+$$
+\Prob(X \ge t) \le \frac{\E[X]}{t}. \label{eq-markov}
+$$
+:::
+
+:::proof
+Let $A = \{X \ge t\}$. Pointwise $t \cdot \mathbf{1}_A \le X$, so taking expectations gives $t\,\Prob(A) \le \E[X]$ (the right side may be infinite).
+:::
+
+Applying $\eqref{eq-markov}$ to $\abs{X}^p$, which exceeds $t^p$ exactly when $\abs{X} \ge t$, gives polynomial decay from $p$ moments.
+
+:::corollary[Moment bound]{#cor-moment}
+If $\E\abs{X}^p \lt \infty$ for some $p \ge 1$, then $\Prob(\abs{X} \ge t) \le \E\abs{X}^p / t^p$ for every $t \gt 0$.
+:::
+
+With $p = 2$ and $X - \E[X]$ in place of $X$ this is Chebyshev's inequality. Note that the bound is useless for $t \le \E[X]$, and that more integrability only buys a faster *polynomial* rate. To get exponential decay we need exponential moments.
+
+:::definition[Moment generating function]
+The moment generating function of $X$ is $M_X(\lambda) = \E[e^{\lambda X}]$, for those $\lambda \in \R$ where it is finite.
+:::
+
+## The Cramér–Chernoff method
+
+Since $x \mapsto e^{\lambda x}$ is increasing for $\lambda \gt 0$, Markov applied to $e^{\lambda X}$ gives $\Prob(X \ge t) \le M_X(\lambda) e^{-\lambda t}$ for *every* $\lambda \gt 0$. Here $X$ need not be positive and $t$ can be any real number. The best choice of $\lambda$ gives the Chernoff bound.
+
+:::corollary[Cramér–Chernoff bound]{#cor-chernoff}
+For every $t \in \R$,
+$$
+\Prob(X \ge t) \le \inf_{\lambda \ge 0} \frac{M_X(\lambda)}{e^{\lambda t}} = e^{-\psi_X^*(t)},
+\qquad
+\psi_X^*(t) = \sup_{\lambda \ge 0} \big(\lambda t - \log M_X(\lambda)\big). \label{eq-chernoff}
+$$
+The function $\psi_X^*$ is the *Cramér transform* of $X$.
+:::
+
+:::proof
+Write $M_X(\lambda) e^{-\lambda t} = e^{-(\lambda t - \log M_X(\lambda))}$ and use that $x \mapsto e^{-x}$ is decreasing, so the infimum over $\lambda$ becomes a supremum in the exponent.
+:::
+
+:::example[Gaussian tails]{#ex-gauss}
+If $X \sim N(0, \sigma^2)$ then $\log M_X(\lambda) = \sigma^2 \lambda^2 / 2$. The supremum of $\lambda t - \sigma^2\lambda^2/2$ is attained at $\lambda = t/\sigma^2$, so $\psi_X^*(t) = t^2/(2\sigma^2)$ and
+$$
+\Prob(X \ge t) \le e^{-t^2/(2\sigma^2)}, \qquad t \ge 0. \label{eq-gauss}
+$$
+:::
+
+The Chernoff method shines for sums. If $X_1, \dots, X_n$ are i.i.d. copies of $X$ and $Z = \sum_i X_i$, independence gives $M_Z = M_X^n$, and pulling the $n$ out of the supremum gives $\psi_Z^*(t) = n\,\psi_X^*(t/n)$. So
+$$
+\Prob\Big(\sum_{i=1}^n X_i \ge t\Big) \le e^{-n \psi_X^*(t/n)}.
+$$
+
+Here is how the bounds compare for a standard normal. The vertical axis is $\log_{10}$ of each bound, so a straight line means polynomial decay and a parabola means Gaussian decay.
+
+<Plot
+  fn={[
+    'log10(min(1, 1/x^2))',
+    'log10(min(1, 3/x^4))',
+    '-(x^2)/2/LN10',
+    'log10(0.5*((s)=>(0.254829592*s-0.284496736*s^2+1.421413741*s^3-1.453152027*s^4+1.061405429*s^5))(1/(1+0.3275911*x/SQRT2))*exp(-(x^2)/2))',
+  ]}
+  xmin={0.5} xmax={5} ymin={-7} ymax={0.3}
+  labels={['$\\text{Chebyshev } 1/t^2$', '$\\text{fourth moment } 3/t^4$', '$\\text{Chernoff } e^{-t^2/2}$', '$\\text{true tail } \\mathbb{P}(X \\ge t)$']}
+  caption="Figure 1. $\log_{10}$ of tail bounds for $X \sim N(0,1)$, plotted against $t$."
+/>
+
+Any single moment bound decays only polynomially, so Chernoff eventually wins against it. Surprisingly, though, if we are allowed to pick the best moment for each $t$, moments always win.
+
+:::theorem[Moments beat Chernoff]{#thm-moments}
+If $X \ge 0$ and $t \gt 0$, then
+$$
+\inf_{n \ge 0} \frac{\E[X^n]}{t^n} \le \inf_{\lambda \gt 0} \E\big[e^{\lambda (X - t)}\big].
+$$
+:::
+
+:::proof
+Let $c$ be the left-hand side, so $\E[X^n] \ge c\, t^n$ for every $n$. By monotone convergence,
+$$
+\E[e^{\lambda X}] = \sum_{n \ge 0} \frac{\lambda^n \E[X^n]}{n!} \ge c \sum_{n \ge 0} \frac{(\lambda t)^n}{n!} = c\, e^{\lambda t},
+$$
+so $\E[e^{\lambda(X-t)}] \ge c$ for every $\lambda \gt 0$.
+:::
+
+:::remark
+Chernoff bounds are still the tool of choice in practice, because moment generating functions of independent sums factor and moments do not.
+:::
+
+## Hoeffding: bounded variables
+
+The key input is that a bounded variable has a moment generating function no bigger than a Gaussian's.
+
+:::lemma[Hoeffding's lemma]{#lem-hoeffding}
+If $a \le X \le b$ almost surely, then for every $\lambda \in \R$,
+$$
+\E\big[e^{\lambda(X - \E[X])}\big] \le e^{\lambda^2 (b-a)^2/8}. \label{eq-hoeffding-lemma}
+$$
+:::
+
+:::proof
+Without loss of generality $\E[X] = 0$, so $a \le 0 \le b$. Convexity of $x \mapsto e^{\lambda x}$ on $[a,b]$ gives $e^{\lambda x} \le \frac{b-x}{b-a} e^{\lambda a} + \frac{x-a}{b-a} e^{\lambda b}$. Taking expectations, and writing $p = -a/(b-a) \in [0,1]$ and $h = \lambda(b-a)$,
+$$
+\E[e^{\lambda X}] \le (1-p)e^{\lambda a} + p\,e^{\lambda b} = e^{L(h)},
+\qquad L(h) = -ph + \log(1 - p + p e^h).
+$$
+Now $L(0) = L'(0) = 0$, and $L''(h) = u(1-u) \le \tfrac14$ where $u = p e^h / (1 - p + pe^h) \in [0,1]$. Taylor's theorem gives $L(h) \le h^2/8 = \lambda^2(b-a)^2/8$.
+:::
+
+So a variable in $[a,b]$ is *sub-Gaussian*: its moment generating function is dominated by that of $N\big(0, (b-a)^2/4\big)$. Running the computation of $\Cref{ex-gauss}$ with this variance proxy, and using independence to multiply the bounds $\eqref{eq-hoeffding-lemma}$, gives the following.
+
+:::theorem[Hoeffding's inequality]{#thm-hoeffding}
+Let $X_1, \dots, X_n$ be independent with $X_i \in [a_i, b_i]$ almost surely, and $S = \sum_{i=1}^n (X_i - \E[X_i])$. Then for every $t \gt 0$,
+$$
+\Prob(S \ge t) \le \exp\left(-\frac{2t^2}{\sum_{i=1}^n (b_i - a_i)^2}\right).
+$$
+:::
+
+:::example[Rademacher sums]
+Let $\eps_i$ be independent signs, $\Prob(\eps_i = 1) = \Prob(\eps_i = -1) = \tfrac12$, and $S = \sum_i \alpha_i \eps_i$. Each term lies in $[-\abs{\alpha_i}, \abs{\alpha_i}]$, so $\Cref{thm-hoeffding}$ gives $\Prob(S \ge t) \le e^{-t^2/(2\Var(S))}$, the same as a Gaussian with the same variance.
+:::
+
+The Rademacher case is lucky: there the range really does control the variance. In general it doesn't.:sidenote[A Bernoulli($p$) variable lives in $[0,1]$, so Hoeffding treats it as if its variance were $1/4$, while the true variance $p(1-p)$ can be tiny.] Can we get bounds in terms of the variance instead?
+
+## Bennett and Bernstein: using the variance
+
+The model case is the Poisson distribution, whose Cramér transform can be computed exactly. Let
+$$
+\varphi(u) = e^u - 1 - u, \qquad h(u) = (1+u)\log(1+u) - u.
+$$
+
+:::lemma[Poisson tails]{#lem-poisson}
+If $X \sim \mathrm{Poisson}(\mu)$ and $Y = X - \mu$, then $\log M_Y(\lambda) = \mu\,\varphi(\lambda)$ and $\psi_Y^*(t) = \mu\, h(t/\mu)$ for $t \ge 0$. In particular $\Prob(Y \ge t) \le e^{-\mu h(t/\mu)}$.
+:::
+
+:::proof
+Summing the exponential series, $\E[e^{\lambda X}] = e^{\mu(e^\lambda - 1)}$, which gives the first claim. The derivative of $\lambda t - \mu\varphi(\lambda)$ in $\lambda$ is $t - \mu(e^\lambda - 1)$, which vanishes at $\lambda = \log(1 + t/\mu) \ge 0$; substituting gives $\mu h(t/\mu)$.
+:::
+
+Bennett's inequality says a sum of bounded variables has tails no heavier than this Poisson model.
+
+:::theorem[Bennett's inequality]{#thm-bennett}
+Let $X_1, \dots, X_n$ be independent with $\abs{X_i - \E[X_i]} \le b$ almost surely, $S_n = \sum_i (X_i - \E[X_i])$ and $\sigma^2 = \sum_i \Var(X_i)$. Then for every $t \gt 0$,
+$$
+\Prob(S_n \ge t) \le \exp\left(-\frac{\sigma^2}{b^2}\, h\Big(\frac{bt}{\sigma^2}\Big)\right). \label{eq-bennett}
+$$
+:::
+
+:::proof
+Assume $\E[X_i] = 0$ and let $\lambda \ge 0$. Since $\abs{\E[X_i^k]} \le b^{k-2}\E[X_i^2]$ for $k \ge 2$,
+$$
+\E[e^{\lambda X_i}] = 1 + \sum_{k \ge 2} \frac{\lambda^k \E[X_i^k]}{k!} \le 1 + \frac{\Var(X_i)}{b^2} \sum_{k \ge 2} \frac{(\lambda b)^k}{k!} = 1 + \frac{\Var(X_i)}{b^2}\,\varphi(\lambda b).
+$$
+Using $\log(1+x) \le x$ and summing over $i$, $\log M_{S_n}(\lambda) \le \frac{\sigma^2}{b^2}\varphi(\lambda b)$. Hence, substituting $u = \lambda b$,
+$$
+\psi_{S_n}^*(t) \ge \frac{\sigma^2}{b^2} \sup_{u \ge 0}\Big(u\,\frac{bt}{\sigma^2} - \varphi(u)\Big) = \frac{\sigma^2}{b^2}\, h\Big(\frac{bt}{\sigma^2}\Big),
+$$
+where the last step is $\Cref{lem-poisson}$ with $\mu = 1$. Conclude with $\eqref{eq-chernoff}$.
+:::
+
+The function $h$ is awkward to work with. Bounding it from below by a rational function trades a little sharpness for a much more readable bound. Proving that bound is the first problem below.
+
+:::theorem[Bernstein's inequality]{#thm-bernstein}
+Under the assumptions of $\Cref{thm-bennett}$, for every $t \gt 0$,
+$$
+\Prob(S_n \ge t) \le \exp\left(-\frac{t^2}{2(\sigma^2 + bt/3)}\right).
+$$
+:::
+
+:::proof
+Insert $h(u) \ge \dfrac{u^2}{2(1 + u/3)}$ (Problem 1) into $\eqref{eq-bennett}$ with $u = bt/\sigma^2$.
+:::
+
+Bernstein's bound shows two regimes. For $t \ll \sigma^2/b$ the tail is Gaussian, $e^{-t^2/(2\sigma^2)}$, governed by the variance and not the range. For $t \gg \sigma^2/b$ it is exponential, $e^{-3t/(2b)}$, like the Poisson tail it came from.
+
+:::note[Where to go next]
+Boucheron, Lugosi and Massart [@blm2013] develop all of this and much more, including the entropy method. Vershynin [@vershynin2018] treats sub-Gaussian and sub-exponential variables with high-dimensional applications in mind, and Durrett [@durrett2019] is the standard graduate reference for the probability background.
+:::
+
+## Problems
+
+::::problem{difficulty=2 topic="probability"}
+Show that $h(u) = (1+u)\log(1+u) - u$ satisfies $h(u) \ge \dfrac{u^2}{2(1 + u/3)}$ for all $u \ge 0$.
+
+:::hint
+Call the right-hand side $g(u)$. Both functions vanish at $0$ along with their first derivatives, so it is enough to compare second derivatives.
+:::
+
+:::solution
+We have $h(0) = h'(0) = 0$ and $h''(u) = 1/(1+u)$. Writing $g(u) = \frac{3u^2}{2(3+u)}$, a direct computation gives $g(0) = g'(0) = 0$ and $g''(u) = 27/(3+u)^3 = (1 + u/3)^{-3}$. Since $(1 + u/3)^3 = 1 + u + u^2/3 + u^3/27 \ge 1 + u$, we get $h'' \ge g''$ on $[0, \infty)$. Integrating twice from $0$ gives $h \ge g$.
+:::
+::::
+
+::::problem{difficulty=1 topic="probability"}
+You flip a fair coin $n$ times. Use $\Cref{thm-hoeffding}$ to find an $n$ that guarantees the fraction of heads is within $0.05$ of $\tfrac12$ with probability at least $0.95$.
+
+:::hint
+Apply the theorem to $S$ and to $-S$, so the two-sided bound is $2e^{-2t^2/n}$ with $t = 0.05\,n$.
+:::
+
+:::solution
+Each flip lies in $[0,1]$, so $\Prob(\abs{S} \ge 0.05n) \le 2e^{-2(0.05n)^2/n} = 2e^{-n/200}$. This is at most $0.05$ once $n \ge 200 \log 40 \approx 737.8$, so $n = 738$ flips suffice.
+:::
+::::
+
+::::problem{difficulty=3 topic="probability"}
+Let $X_1, \dots, X_n$ be i.i.d. Bernoulli($p$). Compare what Hoeffding and Bernstein give for $\Prob\big(\sum_i (X_i - p) \ge t\big)$ when $p = 1/n$ and $t = 3$. Which is better, and why?
+
+:::hint
+For Bernstein take $b = 1$ and $\sigma^2 = np(1-p) \le 1$.
+:::
+
+:::answer
+Hoeffding gives $e^{-18/n}$, which tends to $1$ as $n$ grows, so it says nothing. Bernstein gives at most $e^{-9/(2(1 + 1))} = e^{-9/4} \approx 0.105$ for every $n$. Hoeffding only sees the range $[0,1]$; Bernstein also sees that the variance is about $1$, not $n/4$.
+:::
+::::

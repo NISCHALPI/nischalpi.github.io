@@ -193,7 +193,7 @@ In `.mdx` files, `{`, `}` and `<` *outside of math* are read as code, so a stray
 
 ## 6. Writing math and other features
 
-Everything in this section works in both `.md` and `.mdx` posts. The best reference is the full working example `content/posts/2025-06-01-beauty-of-eulers-identity.mdx`: read its source next to the rendered page.
+Everything in this section works in both `.md` and `.mdx` posts. The best reference is the full working example `content/posts/2026-12-13-concentration-inequalities.mdx`: read its source next to the rendered page.
 
 ### Inline and display math
 
@@ -283,7 +283,7 @@ On wide screens the note sits in the right margin. On phones a small number appe
 2. Cite it by its key:
 
 ```md
-See Ahlfors [@ahlfors1979], or for both [@ahlfors1979; @euler1748].
+See Vershynin [@vershynin2018], or for both [@vershynin2018; @blm2013].
 ```
 
 Citations print as [1] or [1, 2], and a numbered **References** list is added at the end of the post automatically. A key that isn't in either `.bib` file shows as the literal text `[@key]`.

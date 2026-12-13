@@ -14,35 +14,45 @@ tagline: PhD student · Mathematics · Texas A&M
 # Browser-tab title for the homepage and search results.
 title: Nischal Bhattarai · Mathematics
 # One sentence for search engines and link previews.
-description: PhD student in mathematics working on analysis and probability, with a soft spot for computer science.
+description: PhD student in mathematics at Texas A&M working on functional analysis, harmonic analysis and differential geometry, with a background in state estimation and scientific computing.
 
 # Shown on the homepage and at the top of About.
 bio: >-
-  PhD student in mathematics working on analysis and probability, with a soft
-  spot for computer science. I write about ideas I'm learning, with problems to
-  try inside each post, and keep my notes and code in the open.
+  PhD student in mathematics at Texas A&M working on functional analysis,
+  harmonic analysis and differential geometry, with a background in state
+  estimation and scientific computing. I write about ideas I'm learning, with
+  problems to try inside each post, and keep my notes and code in the open.
 
 # Longer text for the About page. Separate paragraphs with a blank line.
 # Markdown links work: [text](https://example.com)
 about: |
-  [Placeholder] A longer bio: your advisor, research interests, background, and
-  what you're working on now.
+  I'm a PhD student in the Department of Mathematics at Texas A&M University,
+  which I joined in January 2025 after finishing my B.S. in mathematics at the
+  University of Alabama. I have passed my qualifying exams in differential
+  geometry and analysis, and my interests are functional analysis, harmonic
+  analysis and differential geometry. My graduate coursework so far includes
+  real variables, functional analysis, topology, differential geometry, partial
+  differential equations and probability.
 
-  [Placeholder] A second paragraph, e.g. what you do outside of research.
+  Before graduate school I worked in the Precision Timing, Navigation and
+  Frequency Lab at Alabama, where I developed Kalman filters augmented with
+  neural networks for GNSS state estimation, and I
+  worked as a high performance computing developer for the university's IT
+  office. At Texas A&M I do teaching and research for the mathematics department.
 
 # Files in public/ are served from the site root: public/profile.jpg -> /profile.jpg
 photo: /profile.jpg
 # Put your CV at public/cv.pdf and write /cv.pdf here.
-cv: ''
-email: ''   # e.g. you@tamu.edu
+cv: /cv.pdf
+email: nbhattarai@tamu.edu
 
 # Shown as icons in the footer and as a list on About. Remove or blank any you don't use.
 links:
   github: https://github.com/NISCHALPI
   scholar: ''      # e.g. https://scholar.google.com/citations?user=XXXX
-  orcid: ''        # e.g. https://orcid.org/0000-0000-0000-0000
+  orcid: https://orcid.org/0009-0009-5037-9307
   arxiv: ''        # e.g. https://arxiv.org/a/lastname_f_1
-  linkedin: https://linkedin.com/in/nischal-bhattarai
+  linkedin: https://www.linkedin.com/in/nischalx/
   mastodon: ''
   bluesky: ''
   x: ''
@@ -50,8 +60,8 @@ links:
 
 # The `ls ~/interests` block on the homepage: a folder name, then its topics.
 interests:
-  math: [analysis, probability, topology, number-theory]
-  cs: [algorithms, machine-learning, scientific-computing]   # placeholder: your real CS topics
+  math: [functional-analysis, harmonic-analysis, differential-geometry, probability]
+  cs: [machine-learning, scientific-computing, hpc]
 
 # Turn whole sections of the site on or off (hidden from the menu).
 sections:
@@ -66,9 +76,9 @@ sections:
 # While repo_id is empty there is no comment box.
 comments:
   repo: NISCHALPI/nischalpi.github.io
-  repo_id: ''
+  repo_id: 'R_kgDOO30Pqg'
   category: Comments
-  category_id: ''
+  category_id: 'DIC_kwDOO30Pqs4DNZYE'
 
 # Visitor stats with GoatCounter (free, no cookies, no banner needed).
 # Sign up at https://www.goatcounter.com and put your code here, e.g. nischal

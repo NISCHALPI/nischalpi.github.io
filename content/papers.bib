@@ -6,17 +6,31 @@
 % Never type an at-sign in a comment line: BibTeX reads it as a new entry.
 % $...$ math in titles is rendered with KaTeX.
 
-@article{placeholder2025,
-  title   = {[Placeholder] A paper title with math: $L^p$ bounds for something},
-  author  = {Bhattarai, Nischal and Coauthor, A.},
-  journal = {Journal Name},
-  year    = {2025},
-  abstract = {Replace this entry with your own paper. Abstracts can contain math like $\int_0^1 f(x)\,dx$.}
+% TODO: both entries are accepted but not yet published. When they appear, update the
+% year, add the DOI, and add `pdf`, `code` and `abstract` fields if you like.
+% The author lists use initials where I only had initials; replace them with full
+% first names if you want.
+
+@Article{rs17091552,
+AUTHOR = {Verma, Jahnvi and Bhattarai, Nischal and Bandi, Thejesh N.},
+TITLE = {Hybrid Filtering Technique for Accurate GNSS State Estimation},
+JOURNAL = {Remote Sensing},
+VOLUME = {17},
+YEAR = {2025},
+NUMBER = {9},
+ARTICLE-NUMBER = {1552},
+URL = {https://www.mdpi.com/2072-4292/17/9/1552},
+ISSN = {2072-4292},
+ABSTRACT = {The Global Navigation Satellite System (GNSS) is extensively utilized in various applications that require triangulation solutions for positioning, navigation, and timing (PNT). These solutions are obtained by solving state estimates, traditionally using methods like weighted least squares (WLS) and Kalman Filters (KF). While these conventional approaches are foundational, they frequently encounter challenges related to robustness, particularly the necessity for precise noise statistics and the reliance on potentially accurate prior assumptions. This paper introduces a hybrid approach to GNSS state estimation, which integrates deep neural networks (DNNs) with the KF framework, employing the maximum likelihood principle for unsupervised training. Our methodology combines the strengths of DNNs with conventional KF techniques, leveraging established model-based priors while enabling flexible, data-driven modifications. We parameterize components of the Extended Kalman Filter (EKF) using neural networks, training them with a probabilistically informed maximum likelihood loss function and backpropagation. We demonstrate that this hybrid method outperforms classical algorithms both in terms of accuracy and flexibility for easier implementation, showing better than 30% improvement in the variance of the horizontal position for the simulated as well as the real-world dynamic receiver dataset. For the real-world dynamic dataset, our method also provides a better fit to the measurements than the classical algorithms.},
+DOI = {10.3390/rs17091552}
 }
 
-@misc{placeholder2024,
-  title  = {[Placeholder] A preprint title},
-  author = {Bhattarai, Nischal},
-  year   = {2024},
-  arxiv  = {0000.00000}
+
+@inproceedings{inproceedings,
+author = {Verma, Jahnvi and Connors, August and Bhattarai, Nischal and Rasor, Charles and Bandi, Thejesh},
+year = {2024},
+month = {06},
+pages = {277-280},
+title = {Precise Timescale for Research Advancements},
+doi = {10.1109/EFTF61992.2024.10722347}
 }

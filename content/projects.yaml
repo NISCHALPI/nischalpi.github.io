@@ -1,7 +1,32 @@
 # Projects, listed in the order written here.
 # Fields: name, description required; tags, repo, demo, year optional.
 
-- name: "[Placeholder] Project name"
-  description: One or two sentences on what it does and why it's interesting.
-  tags: [python, probability]
-  repo: https://github.com/NISCHALPI
+- name: Navigator
+  description: A Python library for GNSS research and estimation. It includes model-based and data-driven filters for position and velocity estimation from raw GNSS measurements, with real-time processing over socket streams and tools for fetching precise satellite and clock data from NASA servers.
+  tags: [python, pytorch, state-estimation, kalman-filter]
+  repo: https://github.com/NISCHALPI/Navigator
+  year: 2023
+
+- name: Differentiable Kalman Filter
+  description: A differentiable Kalman filter library for auto-tuning Kalman filters, so that noise parameters can be learned by gradient descent instead of being set by hand.
+  tags: [python, kalman-filter, machine-learning]
+  repo: https://github.com/NISCHALPI/diff-kalman
+  year: 2024
+
+- name: xLSTM and mLSTM
+  description: A PyTorch implementation of the mLSTM and sLSTM recurrent architectures from the xLSTM family.
+  tags: [python, pytorch, deep-learning]
+  repo: https://github.com/NISCHALPI/xLSTM-and-mLSTM
+  year: 2024
+
+- name: HPC Cluster in Docker
+  description: A virtual distributed cluster built from Docker containers, with Slurm job scheduling, LDAP user management, NAT network isolation and a shared network file system, for testing and deploying software before it goes to a live cluster.
+  tags: [docker, slurm, hpc, python]
+  repo: https://github.com/NISCHALPI/Docker-HPC
+  year: 2023
+
+- name: Predictive Analytics for Internet Churn
+  description: A comparison of classification models (k-nearest neighbors, SVM, random forests, boosted trees) for predicting customer churn, with an ensemble that exceeded 80% accuracy, plus DBSCAN clustering of a sales dataset to find customer segments.
+  tags: [python, scikit-learn, machine-learning]
+  repo: https://github.com/NISCHALPI/Data-Analysis-and-Machine-Learning
+  year: 2023

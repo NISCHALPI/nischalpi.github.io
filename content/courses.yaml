@@ -8,27 +8,43 @@
 #   reviews     optional list of student comments: quote required, source optional.
 #               Only post quotes you're allowed to share.
 
-- id: math151-fall25
-  current: true
-  course: "[Placeholder] Calculus I"
+# TODO: confirm the term below (I assumed Fall 2026). If it is wrong, change `term`
+# here and rename the id, because the id becomes the page URL.
+- id: math151-fall26
+  course: Engineering Mathematics
   code: MATH 151
   role: Teaching Assistant
-  term: Fall 2025
+  term: Fall 2026
   institution: Texas A&M University
-  description: Recitations and office hours for first-semester calculus. Handouts and worksheets for each week are posted here before class.
-  schedule: "[Placeholder] Recitation Tue/Thu 10:20–11:10"
-  location: "[Placeholder] BLOC 164"
-  office_hours: "[Placeholder] Wed 2–4 pm, BLOC 5xx"
+  description: Recitations with practice problems and exam reviews, plus Python (SymPy) labs and projects, for first-year engineering students. About 95 students across 3 classes.
   reviews:
-    - quote: "[Placeholder] Explained every proof twice: once rigorously, once with a picture. Office hours were the best part of my week."
-      source: anonymous course evaluation
-    - quote: "[Placeholder] Made recitations feel like solving puzzles together instead of copying solutions."
-      source: anonymous course evaluation
+    - quote: "I really appreciate the time you take to explain concepts more thoroughly when we don't understand it, and how you take the time to connect these concepts to the real world and in our engineering degrees."
+      source: student feedback, MATH 151
+    - quote: "You always explain concepts so well on Wednesdays, and the Python labs are challenging but manageable because of how you prepare us."
+      source: student feedback, MATH 151
+    - quote: "Thanks for making my first semester of engineering much less stressful and always reviewing topics I seemed to struggle with."
+      source: student feedback, MATH 151
 
-- id: math152-spring25
-  course: "[Placeholder] Calculus II"
-  code: MATH 152
-  role: Teaching Assistant
+# The two grading roles below need a term. Fill it in, rename the id to match,
+# then remove the leading "# " from each line to publish them.
+
+- id: math423-spring26
+  course: Linear Algebra II
+  code: MATH 423
+  role: Grader
   term: Spring 2025
   institution: Texas A&M University
-  description: Recitations for second-semester calculus.
+
+- id: math300-spring25
+  course: Foundations of Mathematics
+  code: MATH 300
+  role: Grader
+  term: Spring 2025
+  institution: Texas A&M University
+
+- id: math460-fall25
+  course: Tensors And General Relativity
+  code: MATH 460
+  role: Grader
+  term: Fall 2025
+  institution: Texas A&M University

@@ -1,7 +1,22 @@
 # Talks, newest first or in any order (they're sorted by date).
 # Fields: title, event, date (YYYY-MM-DD) required; location, slides, video, url optional.
 
-- title: "[Placeholder] A talk title"
-  event: Graduate Analysis Seminar
+# TODO: only the month was known for this talk, so the day is a placeholder (1st).
+# Replace it with the real date.
+- title: A Brief Survey on Concentration Inequalities
+  event: Theory of Probability I (MATH 606)
   location: Texas A&M University
-  date: 2025-04-10
+  date: 2025-03-01
+
+# The two talks below are missing information. Fill in the date (and the title
+# for the poster), then remove the leading "# " from each line to publish them.
+
+- title: Laplace Operator on Forms and Manifolds
+  event: Differential Geometry II (MATH 623)
+  location: Texas A&M University
+  date: 2026-12-07
+
+- title: "Neural Networks On GNSS State Estimation"
+  event: ACCEPT Annual Review and Workshop (poster session, with the lab team)
+  location: The University of Alabama, Tuscaloosa, AL
+  date: 2024-08-01

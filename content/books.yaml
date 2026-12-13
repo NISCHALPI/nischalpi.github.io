@@ -6,82 +6,120 @@
 #   note, url              optional
 #   free                   optional: true if legally free online
 
-- title: How to Prove It
-  level: intro
-  rating: 5
-  author: Daniel J. Velleman
-  topic: Proofs & foundations
-  note: Logic, sets and proof techniques from scratch. The usual first step from computing to proving.
-
-- title: Book of Proof
-  level: intro
-  rating: 4
-  author: Richard Hammack
-  topic: Proofs & foundations
-  note: A gentle, well-paced introduction to writing proofs.
-  url: https://www.people.vcu.edu/~rhammack/BookOfProof/
-  free: true
-
-- title: Understanding Analysis
-  level: undergrad
-  rating: 5
-  author: Stephen Abbott
-  topic: Analysis
-  note: Real analysis that explains why the definitions look the way they do.
-
-- title: Visual Complex Analysis
-  level: undergrad
-  rating: 5
-  author: Tristan Needham
-  topic: Analysis
-  note: Complex analysis through pictures and geometric intuition.
-
-- title: Linear Algebra Done Right
-  level: undergrad
-  rating: 5
-  author: Sheldon Axler
-  topic: Linear algebra
-  note: Linear maps first, determinants last. Clean and proof-based.
-  url: https://linear.axler.net/
-  free: true
-
-- title: Introduction to Probability
-  level: undergrad
-  rating: 5
-  author: Joseph K. Blitzstein & Jessica Hwang
-  topic: Probability
-  note: Intuition-first probability with lots of stories and examples.
-  url: https://projects.iq.harvard.edu/stat110
-  free: true
-
-- title: Topology
-  level: undergrad
-  rating: 4
-  author: James R. Munkres
-  topic: Topology
-  note: The standard first course in point-set and algebraic topology.
-
-- title: Concrete Mathematics
-  level: undergrad
-  rating: 4
-  author: Ronald L. Graham, Donald E. Knuth & Oren Patashnik
-  topic: Math for computer science
-  note: Sums, recurrences and generating functions, with a computer scientist's taste.
-
-- title: Real Analysis for Graduate Students
+- title: Real Analysis- Modern Techniques and Their Applications
   level: grad
-  rating: 4
-  author: Richard F. Bass
+  rating: 5
+  author: Gerald B. Folland
   topic: Analysis
-  note: Measure, integration and functional analysis in one compact, readable volume.
-  url: https://bass.math.uconn.edu/real.html
+  note: A modern, measure-theoretic approach to real analysis, with a focus on applications to probability and functional analysis.
+
+- title: Real Analysis
+  level: undergrad
+  rating: 5
+  author: H. L. Royden and P. M. Fitzpatrick
+  topic: Analysis
+  note: A classic text on real analysis, with a focus on measure theory and integration.
+  url:  https://uas201142004vilesia.wordpress.com/wp-content/uploads/2014/12/bahan-ajar-analisis-real-3.pdf
   free: true
 
-- title: "Probability: Theory and Examples"
+- title: Probability- Theory and Examples
   level: grad
   rating: 5
   author: Rick Durrett
   topic: Probability
-  note: The standard measure-theoretic probability text. Dense, with excellent exercises.
-  url: https://services.math.duke.edu/~rtd/PTE/pte.html
+  note: A rigorous introduction to probability theory, with a focus on examples and applications.
+
+- title: Principles of Mathematical Analysis
+  level: intro
+  rating: 4
+  author: Walter Rudin
+  topic: Analysis
+  note: A classic text on real analysis for undergraduates, with a focus on rigorous proofs and theorems.
+  url : https://david92jackson.neocities.org/images/Principles_of_Mathematical_Analysis-Rudin.pdf
   free: true
+
+- title: Functional Analysis
+  level: grad
+  rating: 5
+  author: Peter D. Lax
+  topic: Functional Analysis
+  note: A comprehensive introduction to functional analysis, with a focus on applications to differential equations and operator theory.
+
+- title: Linear Algebra Done Right
+  level: undergrad
+  rating: 4
+  author: Sheldon Axler
+  topic: Linear Algebra
+  note: A modern approach to linear algebra, with a focus on vector spaces and linear transformations
+
+
+- title: Classical Fourier Analysis
+  level: grad
+  rating: 5 
+  author: Loukas Grafakos
+  topic: Analysis
+  note: A comprehensive introduction to Fourier analysis, Singular integrals, and applications to PDEs.
+
+- title: Multilinear Algebra
+  level: grad
+  rating: 5
+  author: Werner H. Greub
+  topic: Linear Algebra
+  note: A second course in linear algebra, with a focus on multilinear algebra and tensor products.
+
+
+- title: A Course in Functional Analysis
+  level: grad
+  rating: 5
+  author: John B. Conway
+  topic: Functional Analysis
+  note: A comprehensive introduction to functional analysis, with a focus on Banach and Hilbert spaces, operator theory, and applications to PDEs.
+
+
+- title: Introduction to Smooth Manifolds
+  level: grad
+  rating: 5
+  author: John M. Lee
+  topic: Differential Geometry
+  note: A modern introduction to smooth manifolds, with a focus on differential topology and geometry
+
+- title: Riemannian Geometry And Geometric Analysis
+  level: grad
+  rating: 4
+  author: Jürgen Jost
+  topic: Differential Geometry
+  note: A comprehensive introduction to Riemannian geometry and geometric analysis, with a focus on applications to PDEs and global analysis.
+
+- title: Foundations of Differentiable Manifolds and Lie Groups
+  level: grad
+  rating: 5
+  author: Frank W. Warner
+  topic: Differential Geometry
+  note: A classic text on differentiable manifolds and Lie groups, with a focus on rigorous proofs and applications to geometry and topology.
+
+
+- title: Differential Geometry of Curves and Surfaces
+  level: undergrad
+  rating: 5
+  author: Manfredo P. do Carmo
+  topic: Differential Geometry
+  note: A classic text on differential geometry, with a focus on curves and surfaces in Euclidean space.
+  url: https://www.rexresearch1.com/GeometryLibrary/DifferentialGeometryCurvesSurfacesCarmo.pdf
+
+- title: Calculus on Manifolds
+  level: undergrad
+  rating: 5
+  author: Michael Spivak
+  topic: Differential Geometry
+  note: A rigorous introduction to calculus on manifolds, with a focus on differential forms and integration.
+  free: true
+
+
+- title: Partial Differential Equations
+  level: grad
+  rating: 4
+  author: Lawrence C. Evans
+  topic: PDEs
+  note: A comprehensive introduction to partial differential equations, with a focus on theory and applications.
+  free: true
+  url: https://www.cs.mcgill.ca/~akroit/math/diffeq/Evans%20Partial%20Differential%20Equations.pdf
